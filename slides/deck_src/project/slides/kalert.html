@@ -1,0 +1,27 @@
+<section id="kalert" data-transition="fade">
+<div class="hdr"><h2>Giải mã mâu thuẫn K_alert và kiểm chứng 5.2.1</h2><p class="sub">Bảng 5 ghi 0,75 nhưng pt (43) đòi hỏi K_alert &gt; 1; mô phỏng cho thấy vì sao</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="row">
+<div class="col" style="width:740px;gap:12px;">
+<img class="fig" src="/_blob/89fd7171b2326a1c716611d19a88ab47" alt="Fig 28: quỹ đạo 3D và nhìn từ trên của UAV, so sánh K_alert = 0,75 và 1,50" style="width:740px;height:343px;">
+<img class="fig" src="/_blob/eb509a800fdca6afd9d2ba2834dcf7ee" alt="Fig 28 mode: trạng thái chế độ tránh theo thời gian với K_alert = 1,50 và 0,75" style="width:740px;height:351px;">
+</div>
+<div class="col" style="width:884px;">
+<div class="note">
+<h3>Cự ly cảnh báo quyết định độ trễ bẻ lái</h3>
+<p class="sm">Chế độ tránh bắt đầu khi vật cản nằm trước mũi UAV trong khoảng K_alert·(R_min + σ). Với R_min ≈ 216,2 m và σ = 195 m: K_alert = 0,75 cho ≈ 308 m, K_alert = 1,50 cho ≈ 617 m. Vòng lượn bán kính ≈ 216 m cần hàng trăm mét để dịch ngang đủ xa vật cản bán kính 150 m, nên 308 m là quá muộn.</p>
+</div>
+<div class="note navy">
+<h3>Đọc từ đồ thị mode</h3>
+<p class="sm">K_alert = 1,50: chế độ tránh bật từ ≈ 2 s và giữ liền đến ≈ 61 s. K_alert = 0,75: chỉ bật từ ≈ 10 s, trễ ≈ 8–9 s tức ≈ 300 m ở 35 m/s, khớp với chênh lệch cự ly cảnh báo 617 − 308 ≈ 309 m; chế độ còn ngắt hai lần giữa các vật cản.</p>
+</div>
+<table class="tb">
+<tr style="background:#003366;"><th style="color:#FFFFFF;text-align:left;width:13%;">K_alert</th><th style="color:#FFFFFF;text-align:left;width:41%;">Tới Obs 1 / 2 / 3</th><th style="color:#FFFFFF;text-align:left;width:22%;">Hở nhỏ nhất</th><th style="color:#FFFFFF;text-align:left;">Kết luận</th></tr>
+<tr><td>0,75</td><td>135,59 / 262,39 / 195,78 m</td><td>−14,41 m</td><td>Va chạm</td></tr>
+<tr><td>1,50</td><td>192,32 / 239,28 / 195,20 m</td><td>+42,32 m</td><td>An toàn</td></tr>
+</table>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">8 / 10</p></div>
+<aside>Mâu thuẫn: Bảng 5 của bài báo ghi K_alert = 0,75 nhưng lời văn sau pt (43) yêu cầu K_alert lớn hơn 1. Mô phỏng 5.2.1 giải quyết: với 0,75 UAV chạm vật cản 1 (135,59 m, nhỏ hơn bán kính 150 m, hở −14,41 m); với 1,50 khoảng cách tới ba vật cản là 192,32 / 239,28 / 195,20 m, UAV vòng qua an toàn và về đường bay với sai số 0,05 m. Hai con số cự ly cảnh báo 308 m và 617 m được tính từ pt (42) với R_min = 216,2 m và σ = 195 m; các mốc thời gian ≈ 2 s, ≈ 10 s, ≈ 61 s được đọc từ đồ thị Fig 28 mode nên chỉ mang tính xấp xỉ. Ở 5.2.2 dùng K_alert = 1,25.</aside>
+</section>

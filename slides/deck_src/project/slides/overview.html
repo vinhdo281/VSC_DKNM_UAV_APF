@@ -1,0 +1,24 @@
+<section id="overview" data-transition="fade" style="background:#FFFFFF;padding:0;">
+<img src="/_blob/0bba4e64d516070ae58c74128e7c8110" alt="Tấm panel đỏ HUST với họa tiết vòng chấm" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;">
+<p style="position:absolute;left:64px;top:1004px;width:600px;font-family:'Montserrat',Arial,sans-serif;font-size:28px;font-weight:800;line-height:1.2;margin:0;color:#FFDE59;">ONE LOVE. ONE FUTURE.</p>
+<div style="position:absolute;left:800px;top:80px;width:992px;">
+<h2 class="title">Tổng quan bài toán và phạm vi thực hiện</h2>
+<div class="note">
+<h3>Vì sao UAV cánh cố định khó giữ đội hình?</h3>
+<p class="sm">Quadrotor có thể dừng lơ lửng, robot mặt đất chậm có thể dừng hoặc lùi. UAV cánh cố định thì không: nó phải bay liên tục với vận tốc đủ duy trì lực nâng (mô hình giới hạn V ∈ [20; 70] m/s) và chỉ đổi hướng bằng cách nghiêng cánh. Với φmax = 30° ở V = 35 m/s, bán kính lượn nhỏ nhất R_min = V²/(g·tan φmax) ≈ 216 m, lớn hơn khoảng cách 100 m giữa Leader và mỗi Follower. Vì vậy lệnh giữ vị trí hay tránh vật cản phải được tính trước, trong bao bay cho phép.</p>
+</div>
+<div class="note navy">
+<h3>Từ mô hình R2025a sang R2022b</h3>
+<p class="sm">Mô hình gốc lưu ở R2025a (R2022b không mở được), chỉ có 1 Leader, 1 Follower và chưa có APF. Dự án làm từ bản hạ phiên bản R2022b, bổ sung Follower 2, các kịch bản cơ động, giới hạn bao bay và toàn bộ khối APF; mọi sửa đổi viết bằng script build_*.m để chạy lại được.</p>
+</div>
+<div class="note">
+<h3>Ba giai đoạn kiểm chứng</h3>
+<p class="sm"><b style="color:#CE1628;">5.1 — </b>Giữ đội hình 3 UAV qua 4 kịch bản cơ động: Follower có về đúng vị trí đặt không?</p>
+<p class="sm"><b style="color:#CE1628;">5.2.1 — </b>1 UAV tránh 3 vật cản bằng APF cải tiến: có đủ an toàn và quay về đường bay không?</p>
+<p class="sm"><b style="color:#CE1628;">5.2.2 — </b>3 UAV vừa giữ đội hình vừa tránh vật cản: hai chế độ có chuyển mạch mượt, không va nhau không?</p>
+</div>
+</div>
+<div class="frule" style="left:800px;width:992px;"></div>
+<div class="foot" style="left:800px;width:992px;"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="pg">2 / 10</p></div>
+<aside>Điểm cần nhấn mạnh: khó khăn của UAV cánh cố định là không thể dừng và chỉ lượn được với bán kính tối thiểu R_min khoảng 216 m (φmax = 30°, V = 35 m/s). Điều này quyết định cách thiết kế cả bộ điều khiển giữ đội hình lẫn thuật toán tránh vật cản. Dự án đi qua ba giai đoạn: 5.1 giữ đội hình, 5.2.1 tránh vật cản một UAV, 5.2.2 kết hợp cả hai.</aside>
+</section>

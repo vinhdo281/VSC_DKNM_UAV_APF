@@ -1,0 +1,24 @@
+<section id="res52" data-transition="fade">
+<div class="hdr"><h2>Chuyển mạch đội hình – tránh vật cản và kết quả 5.2.2</h2><p class="sub">Mỗi UAV tự chọn H∞ (mode = 0) hoặc APF (mode = 1); tích phân phải bám theo khi đang tránh</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="row" style="gap:44px;margin-bottom:14px;">
+<img class="fig" src="/_blob/26f1211bf0fdc892f9568287bc2679e7" alt="Fig 32: Case 1, vật cản cách 600 m, quỹ đạo 3 UAV và mode chuyển 1, 0, 1" style="width:810px;height:329px;">
+<img class="fig" src="/_blob/698dbeff1dbcadaf50c535f7821a9fe8" alt="Fig 33: Case 2, vật cản cách 350 m, mode giữ bằng 1 liên tục" style="width:810px;height:329px;">
+</div>
+<div class="row" style="gap:32px;align-items:flex-start;">
+<div class="note" style="width:536px;margin:0;">
+<h3>Bumpless switching và anti-windup</h3>
+<p class="sm">Khi mode = 1, ψ_c đến từ APF nên vòng H∞ bị ngắt. Nếu đóng băng e_y_int và e_psi_int, sai lệch tích lũy lớn và khi về mode = 0 lệnh nhảy làm UAV xoay ±360°. Vì vậy hai tích phân bám trạng thái cân bằng (0,002·Y; 4,01·psi_W + psidot_W). mode đi qua Unit Delay 0,02 s; mỗi UAV tự tính theo pt (42)–(43).</p>
+</div>
+<div class="note navy" style="width:536px;margin:0;">
+<h3>Case 1 và Case 2</h3>
+<p class="sm">Mode chỉ tắt khi UAV rời vùng σ = 130 m sau vật cản, mà vật cản kế tiếp kích hoạt từ cự ly 1,25·(216,2 + 130) ≈ 433 m. Tắt được giữa hai vật cản nếu khoảng cách &gt; 433 + 130 ≈ 563 m. Case 1 (600 m): mode 1 → 0 → 1 (Fig 32b). Case 2 (350 m): mode giữ 1 liên tục (Fig 33b).</p>
+</div>
+<div style="width:520px;">
+<img class="fig" src="/_blob/aedf5694e139deace74639500720bc2b" alt="Cửa sổ mô phỏng trực quan tại t = 125 s: quỹ đạo 2D, 3D và đồ thị chuyển mode" style="width:520px;height:290px;">
+<p class="cap">t = 125 s: cặp UAV gần nhất ≥ 29,77 m (&gt; 20 m); về đội hình sau 62–108 s.</p>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">9 / 10</p></div>
+<aside>Hai điểm then chốt. Một: khi mode = 1 phải giữ hai tích phân bám theo trạng thái cân bằng thay vì đóng băng, nếu không lúc quay về H∞ lệnh bị giật và UAV xoay ±360°; khi mode = 0 dùng anti-windup trơn trên cả hai kênh. Hai: so sánh Case 1 và Case 2. Ngưỡng bật của vật cản kế tiếp là K_alert·(R_min + σ) = 1,25·(216,2 + 130) ≈ 433 m, ngưỡng tắt là rời σ = 130 m, nên khoảng cách tối thiểu để mode tắt giữa hai vật cản là khoảng 563 m. Case 1 cách 600 m vượt ngưỡng nên mode bật/tắt 1 → 0 → 1 (Fig 32b); Case 2 cách 350 m thì mode giữ 1 liên tục (Fig 33b). Số liệu results_52.csv: khoảng cách cặp UAV nhỏ nhất 30,04 m (Case 1) và 29,77 m (Case 2); hồi phục dưới 5 m sau 93,3 / 108,1 s (Case 1) và 68,9 / 62,1 s (Case 2); sai số cuối 1e-9 … 3,9e-7 m.</aside>
+</section>

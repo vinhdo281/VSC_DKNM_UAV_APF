@@ -1,0 +1,39 @@
+<section id="apf" data-transition="fade">
+<div class="hdr"><h2>Nguyên lý APF cải tiến cho UAV cánh cố định</h2><p class="sub">Ba cải tiến khắc phục cực trị địa phương và bán kính lượn lớn của APF cổ điển</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="row">
+<div class="col" style="width:1080px;">
+<div class="note">
+<h3>APF cổ điển thất bại ở đâu?</h3>
+<p class="sm">APF cộng lực hút về quỹ đạo với lực đẩy khỏi vật cản. Khi vật cản nằm đúng trên đường bay, hai lực cùng phương và ngược chiều, có thể triệt tiêu nhau: UAV rơi vào cực trị địa phương mà không thể đứng yên chờ thoát như robot. Thêm nữa, trường đẩy đối xứng chỉ mạnh khi đã gần vật cản, trong khi UAV cần quãng đường dài để lượn (R_min ≈ 216 m).</p>
+</div>
+<div class="step" style="margin:0 0 14px;">
+<p class="n" style="font-size:48px;width:56px;">1</p>
+<div class="b">
+<h3>Dịch tâm biến dạng trường đẩy (pt 38–40)</h3>
+<p class="sm">Tâm trường dịch ngược hướng vận tốc một đoạn S = −(v/|v|)·d_s với d_s = 0,5·R_min ≈ 108 m (&lt; R_min). Trường đẩy nhờ đó “thấy” vật cản sớm và mạnh hơn ở phía trước, cho UAV đủ quãng đường để nghiêng cánh.</p>
+</div>
+</div>
+<div class="step" style="margin:0 0 14px;">
+<p class="n" style="font-size:48px;width:56px;">2</p>
+<div class="b">
+<h3>Véc-tơ thoát cực trị địa phương (pt 47)</h3>
+<p class="sm">Khi UAV gần như không dịch chuyển hoặc |F| ≈ 0, lực đẩy được nhân a = 0,8 theo cos α và b = 1,2 theo sin α để phá đối xứng. Nếu |sin ψ| &lt; 1e-3 (lực đẩy ngược hẳn trục X, thành phần ngang bằng 0) thì thêm nhiễu ngang 0,05 để có thành phần lái.</p>
+</div>
+</div>
+<div class="step" style="margin:0;">
+<p class="n" style="font-size:48px;width:56px;">3</p>
+<div class="b">
+<h3>Mở góc liên tục cho ψ_c (pt 45–46)</h3>
+<p class="sm">ψ_c = atan2(F_y, F_x) nhảy ±2π khi đi qua ±π, khiến hàm truyền hướng quay một vòng đầy. Dùng ψ_c = ψ + wrapToPi(atan2(F_y, F_x) − ψ) để lệnh luôn liên tục.</p>
+</div>
+</div>
+</div>
+<div class="col" style="width:544px;">
+<img class="fig" src="/_blob/98c77b691960e99438ac916b10d8427d" alt="Fig 27: môi trường bay của 5.2.1 gồm 3 vật cản, ranh giới σ và quỹ đạo kế hoạch" style="width:544px;height:422px;">
+<p class="cap">Môi trường 5.2.1: 3 vật cản (R = 150, 150, 100 m), viền đỏ là ranh giới σ, đường đen là quỹ đạo kế hoạch từ điểm xuất phát (xanh) tới đích (đỏ).</p>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">7 / 10</p></div>
+<aside>Trực giác: APF cổ điển coi UAV như điểm có thể dừng, còn UAV cánh cố định thì không. Ba cải tiến: dịch tâm trường đẩy để cảnh báo sớm và bất đối xứng theo hướng bay (pt 38–40), thêm véc-tơ thoát cực trị địa phương với a = 0,8, b = 1,2 và nhiễu ngang 0,05 (pt 47), và mở góc liên tục cho ψ_c để lệnh hướng không nhảy ±2π. Các thông số d_s, ξ_max, R_obj, σ_max là thông số tự chọn, ghi trong GIA_DINH.md.</aside>
+</section>

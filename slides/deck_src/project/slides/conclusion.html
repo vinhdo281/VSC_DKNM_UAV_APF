@@ -1,0 +1,34 @@
+<section id="conclusion" class="dark" data-transition="fade" style="background:#BE2035;padding:110px 128px 120px;">
+<img src="/_blob/61e063ba70360c9619753a3dd837261b" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;">
+<h2 style="font-family:'Montserrat',Arial,sans-serif;font-size:44px;font-weight:800;line-height:1.15;margin:0 0 36px;color:#FFFFFF;">Tổng kết sản phẩm, đóng góp và hướng phát triển</h2>
+<div class="row" style="gap:48px;margin-bottom:32px;">
+<div class="dcol" style="width:520px;">
+<h3>Sản phẩm bàn giao</h3>
+<p class="dl"><b>Formation_51.slx</b> — Mục 5.1: 3 UAV, 4 kịch bản cơ động.</p>
+<p class="dl"><b>Formation_APF_52.slx</b> — Mục 5.2.2: chuyển mạch H∞ ↔ APF.</p>
+<p class="dl"><b>apf_single.m</b> (cùng APF_Guidance.m) — Mục 5.2.1: 1 UAV, 3 vật cản.</p>
+<p class="dl"><b>play_visual_52.m</b> — mô phỏng trực quan 2D / 3D / mode.</p>
+</div>
+<div class="dcol" style="width:536px;">
+<h3>Đóng góp kỹ thuật</h3>
+<ul>
+<li>Tìm ra nguyên nhân mất ổn định kênh X (KX0 không thứ nguyên) và quy đổi đúng: chia cho T, T², 1, T.</li>
+<li>Làm rõ K_alert phải &gt; 1: 0,75 va chạm (135,59 m &lt; 150 m), 1,50 an toàn (192,32 m).</li>
+<li>Chuyển mạch H∞ ↔ APF mượt: cặp UAV ≥ 29,77 m, sai số cuối 1e-9 … 3,9e-7 m.</li>
+<li>Ghi lại mọi thông số tự chọn trong GIA_DINH.md; mọi sửa đổi bằng script chạy lại được.</li>
+</ul>
+</div>
+<div class="dcol" style="width:488px;">
+<h3>Hướng phát triển</h3>
+<ul>
+<li>Giải lại LMI kênh X bằng mincx trên mô hình có thứ nguyên, so với KX quy đổi.</li>
+<li>So sánh mode độc lập từng UAV với mode chung (OR của 3 UAV).</li>
+<li>Mở rộng sang vật cản động và đội hình nhiều UAV hơn (đề xuất, chưa kiểm chứng).</li>
+</ul>
+</div>
+</div>
+<p style="font-family:'Montserrat',Arial,sans-serif;font-size:48px;font-weight:800;line-height:1.1;margin:0;color:#FFDE59;">Xin cảm ơn!</p>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/338a232851e44169ae29af2acb817875" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft" style="font-family:'Montserrat',Arial,sans-serif;font-weight:800;color:#FFDE59;">ONE LOVE. ONE FUTURE.</p><p class="pg">10 / 10</p></div>
+<aside>Tổng kết: ba nhóm sản phẩm chính là Formation_51.slx (5.1), Formation_APF_52.slx (5.2.2), apf_single.m với APF_Guidance.m (5.2.1) và play_visual_52.m cho mô phỏng trực quan. Đóng góp cốt lõi là chẩn đoán đúng nguyên nhân mất ổn định kênh X, làm rõ điều kiện K_alert lớn hơn 1, và thiết kế chuyển mạch mượt giữa H∞ và APF. Hướng tiếp theo: giải lại LMI kênh X bằng mincx trên mô hình có thứ nguyên (pt 19–24, 32–34), thử mode chung bằng OR của ba UAV, và mở rộng sang vật cản động hoặc nhiều UAV hơn (đề xuất mở rộng).</aside>
+</section>

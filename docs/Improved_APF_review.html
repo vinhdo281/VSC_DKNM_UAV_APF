@@ -1,0 +1,517 @@
+<title>Kiểm tra Improved_APF</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical review document, read by a student and their advisor
+   IDEA an engineering check sheet: paper on the left, model on the right, each item stamped
+   PICTURE coverage map of the paper, every component as a tile stamped ok / wrong / missing
+   COLOUR white ground, black ink, concrete #d8d8d4 planes, safety yellow only for what must be fixed
+   TYPE Hanken Grotesk 600 display + Hanken Grotesk text
+   LAYOUT laptop: title + verdict left, four figures right, coverage map full width beneath; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#5c5c58,#a9a9a3);--plane:light-dark(#d8d8d4,#2c2c2a);--plane2:light-dark(#efefec,#232321);--line:light-dark(#c4c4bf,#3d3d3a);--hi:#ffe600;--hiInk:#111;--old:light-dark(#b9b6ae,#6b6964)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.plane{background:var(--plane2)}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 16px;max-width:17em}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;font-weight:600;margin:0 0 10px;max-width:24em}
+h3{font-size:18px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;max-width:58ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.hl{background:var(--hi);color:var(--hiInk);padding:0 .2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:clamp(28px,3.2vw,40px);font-weight:600;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute);display:block;margin-top:4px}
+.figs .bad b{background:var(--hi);color:var(--hiInk);display:inline-block;padding:0 6px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);margin-top:clamp(24px,3vw,40px)}
+.col h3{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.col h3 small{font-weight:400;color:var(--mute);font-size:14px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{padding:12px 14px;min-height:84px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.tile b{font-weight:600;font-size:15px;line-height:1.25}
+.tile i{font-style:normal;font-size:13px;color:var(--mute)}
+.tile em{font-style:normal;font-size:13px;font-weight:600;align-self:flex-start;padding:1px 7px;border:1px solid currentColor}
+.ok{background:var(--bg)}
+.ok em{color:var(--ink)}
+.wrong{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.wrong i{color:#3b3b30}
+.miss{background:repeating-linear-gradient(135deg,var(--plane) 0 6px,var(--plane2) 6px 12px);border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend s{display:inline-block;width:16px;height:16px;border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.chart{border-top:2px solid var(--ink);padding-top:10px}
+.chart h3{margin-bottom:2px}
+.fig{position:relative;min-height:300px}
+.fig.sm{min-height:200px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(16px,3vw,40px);margin-top:20px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 4px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key s{display:inline-block;width:22px;height:0;border-top:3px solid var(--ink)}
+.key s.o{border-top:2px solid var(--old)}
+.key s.d{border-top:2px dashed var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.n{white-space:nowrap;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1px solid var(--ink);white-space:nowrap}
+.chip.c{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.chip.m{background:var(--plane);border-color:var(--plane)}
+.route{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(16px,3vw,40px)}
+.lane h3{margin:0 0 10px}
+.lane ol{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink)}
+.lane.f ol{border-left-color:var(--old)}
+.lane li{position:relative;padding:0 0 16px 22px}
+.lane li::before{content:"";position:absolute;left:-9px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.lane.f li::before{border-color:var(--old)}
+.lane li.k::before{background:var(--hi);border-color:var(--ink)}
+.lane b{display:block;font-weight:600}
+.lane code,td code,.steps code{font:600 14px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.loopnote{margin-top:6px;padding:10px 14px;border:1px dashed var(--line);font-size:15px}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 16px;border:1px solid var(--line);background:var(--bg)}
+.steps li.done{border:2px solid var(--ink)}
+.steps .no{font-size:28px;font-weight:600;line-height:1}
+.steps p{margin:4px 0 0;font-size:15px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 4px}
+.res div{background:var(--bg);padding:10px 14px}
+.res b{display:block;font-size:24px;font-weight:600;white-space:nowrap}
+.res span{font-size:13px;color:var(--mute)}
+.list{margin:8px 0 0;padding-left:20px;max-width:75ch}
+.list li{margin-bottom:8px}
+footer{font-size:14px;color:var(--mute)}
+.g{border-top:2px solid var(--ink);padding-top:14px;margin-top:32px;scroll-margin-top:16px}
+.g h3{font-size:21px;margin-bottom:8px}
+.g h4{font-size:16px;font-weight:600;margin:16px 0 6px}
+.g p,.g li{font-size:15.5px}
+.g ol,.g ul{margin:6px 0 10px;padding-left:22px;max-width:80ch}
+.g li{margin-bottom:6px}
+pre{background:var(--plane2);border:1px solid var(--line);padding:12px 14px;font:13.5px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;margin:10px 0 14px;max-width:100%}
+.note{border-left:5px solid var(--hi);padding:8px 14px;margin:12px 0;background:var(--plane2);max-width:80ch;font-size:15px}
+.g table{font-size:14.5px}
+.g td code,.g li code,.g p code{font:600 13.5px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.steps a{color:inherit;font-size:14px}
+.cut{color:var(--mute);text-decoration:line-through}
+@media(max-width:860px){.top,.map,.two,.route{grid-template-columns:minmax(0,1fr)}.route .lane+.lane{margin-top:18px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.tiles{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:32px minmax(0,1fr)}.steps li .chip{grid-column:2;justify-self:start}.figs b{font-size:28px}}
+</style>
+
+<section class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="mute small" style="margin-bottom:10px">Đối chiếu E:\DKNM\Improved_APF.slx với bài báo Sheng và cộng sự, Chinese Journal of Aeronautics 36(11), 2023</p>
+<h1>Mô hình mới làm phần giữ đội hình, chưa có tránh vật cản APF</h1>
+<p class="lead">Thông số và công thức khớp bài báo, nhưng <span class="hl">kênh X đang mất ổn định</span> và mô hình thiếu UAV thứ ba cùng toàn bộ phần APF. Đã thử trên bản sao: đổi K_X, đặt lại điều kiện đầu và kịch bản thì follower bám đúng, lệch x lớn nhất 2,56 m khi leader tăng tốc 20 m/s. <a href="#lam">Hướng dẫn từng bước</a> ở dưới.</p>
+</div>
+<div class="figs">
+<div><b>9/9</b><span>thông số khớp bài báo (τ, K, khoảng cách đặt)</span></div>
+<div><b>1/2</b><span>follower có trong mô hình</span></div>
+<div><b>0/7</b><span>thành phần APF đã làm</span></div>
+<div class="bad"><b>+0,034</b><span>phần thực trị riêng kênh X: không ổn định</span></div>
+</div>
+</div>
+
+<div class="map">
+<div class="col">
+<h3>Giữ đội hình <small>mục 2, 3, 5.1</small></h3>
+<div class="tiles" id="tA"></div>
+</div>
+<div class="col">
+<h3>Tránh vật cản bằng APF cải tiến <small>mục 4, 5.2</small></h3>
+<div class="tiles" id="tB"></div>
+</div>
+</div>
+<div class="legend"><span><s style="background:var(--bg)"></s>Có, đúng bài báo</span><span><s style="background:var(--hi)"></s>Có nhưng sai</span><span><s class="miss" style="border-style:dashed"></s>Chưa có</span></div>
+</div>
+</section>
+
+<section class="band plane">
+<div class="wrap">
+<h2>Đổi K_X sang đơn vị thực thì follower bám ổn định</h2>
+<p>Bài báo thiết kế K_X cho mô hình <b>không thứ nguyên</b>, còn Simulink đem nhân thẳng vào x (m) và V (m/s): tại t = 0 lệnh tốc độ follower đã là 433 m/s. Trị riêng vòng kín kênh X theo đúng ma trận của bài báo là 0,034 ± 1,05i; quy đổi thời gian t̂ = t·V0/l thì thành −0,54 ± 1,84i, ổn định. Lệnh leader [55; 0; 200] như trong mô hình.</p>
+<div class="key"><span><s class="o"></s>Mô hình gốc</span><span><s></s>Sau khi đổi K_X</span><span><s class="d"></s>Giá trị đặt</span></div>
+<div class="two">
+<div class="chart"><h3>Tốc độ follower V_W (m/s)</h3><p class="mute small">Gốc dao động chu kỳ ~6 s, phân kỳ sau ~220 s. Đã đổi: về đúng 55 m/s.</p><div class="fig" id="c1"></div></div>
+<div class="chart"><h3>Khoảng cách x leader–follower (m)</h3><p class="mute small">Đặt 100 m. Đã đổi: sai lệch sau 100 s dưới 0,01 m.</p><div class="fig" id="c2"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Tám hạng mục còn thiếu hoặc sai</h2>
+<p>Xếp theo mức ảnh hưởng. Mục 1 phải sửa trước vì mọi bước sau đều cần đội hình ổn định.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>#</th><th>Hạng mục</th><th>Bài báo</th><th>Mô hình hiện tại</th><th>Mức độ</th></tr></thead>
+<tbody id="gaps"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band plane">
+<div class="wrap">
+<h2>Mô hình chạy như thế nào</h2>
+<p>Cấu trúc Leader–Follower: leader bay theo lệnh; follower đo vị trí leader trong hệ tọa độ của chính nó, rồi bộ điều khiển H∞ phản hồi trạng thái tính lệnh tốc độ, góc hướng, độ cao để giữ khoảng cách đặt [100; 100; 0] m.</p>
+<div class="route">
+<div class="lane"><h3>Leader và phép đo tương đối</h3><ol id="laneL"></ol></div>
+<div class="lane f"><h3>Follower, vòng kín</h3><ol id="laneF"></ol>
+<div class="loopnote">Trạng thái follower quay lại <code>Relative_Pos_CALC</code> và <code>MATLAB Function</code>, khép vòng phản hồi.</div></div>
+</div>
+<p class="mute small" style="margin-top:18px">Chấm vàng: chỗ có lỗi (Constant1 là lệnh hằng, chưa có kịch bản; Gain K_X dùng sai đơn vị). Hằng số thời gian: τv = 3 s; τha = 0,4 s, τhb = 2,5 s; τψa = τψb = 1 s. Khối Manual Switch ở vị trí 1 là vòng kín, vị trí 2 là lệnh cố định để thử vòng hở.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2 id="lam" style="scroll-margin-top:16px">Làm từng bước trong Simulink</h2>
+<p>Bước 1, 2 và 4 đã chạy thử cùng nhau trên bản sao với kịch bản 5.1.1 (leader tăng tốc 20 m/s trong 100 s). Trước khi sửa, dùng <b>Save As</b> lưu thành file mới, ví dụ <code>Improved_APF_v2.slx</code>, để giữ bản gốc.</p>
+<div class="res">
+<div><b>2,56 m</b><span>x lệch lớn nhất (bài báo &lt; 2 m)</span></div>
+<div><b>100 / 100 / 0</b><span>x / y / z suốt quá trình, cuối (m)</span></div>
+<div><b>55,0 m/s</b><span>V follower cuối = V leader</span></div>
+<div><b>226</b><span>bước tính (gốc: 7,6 triệu)</span></div>
+</div>
+<ol class="steps" id="steps"></ol>
+
+<div class="g" id="b0">
+<h3>Bước 0. Tạo file thông số</h3>
+<p>Tạo <code>params_APF.m</code> cùng thư mục với mô hình. Mọi bước sau chỉ cần gõ tên biến vào khối.</p>
+<pre>%% params_APF.m
+V0 = 35; h0 = 200;
+tauv = 3; tauha = 0.4; tauhb = 2.5; tauwa = 1; tauwb = 1;
+l = 100*sqrt(2); T = l/V0;
+KX0 = [3.98 -1.57 -0.23 -0.79];               % bai bao (khong thu nguyen)
+KX  = V0*KX0.*[1/l 1/(l*T) 1/V0 1/(V0*T)];    % = [0.985 -0.0962 -0.23 -0.1955]
+KY  = [0.01 -5 -400 100 -100];
+KZ  = [-32.31 -6.51 33.07];
+XL0 = [0 100];                                % vi tri dau leader [X Y]
+RD1 = [100;  100; 0];  RD2 = [100; -100; 0];  % khoang cach dat UAV2, UAV3
+P1  = XL0 - RD1(1:2)';  P2 = XL0 - RD2(1:2)'; % follower: (-100,0), (-100,200)
+E1  = [-(KX(1)*RD1(1)+KX(3)*V0)/KX(2); -(KY(1)*RD1(2))/KY(2); 0; 0; 0];
+E2  = [-(KX(1)*RD2(1)+KX(3)*V0)/KX(2); -(KY(1)*RD2(2))/KY(2); 0; 0; 0];
+
+scen = 1;   % 1: tang toc 20 m/s | 2: len 50 m | 3: re +60 do | 4: ket hop
+tt = (0:0.1:300)'; V = V0*ones(size(tt)); psi = 0*tt; h = h0*ones(size(tt));
+switch scen
+  case 1, V = V0 + 0.2*min(tt,100);
+  case 2, h(tt>=20) = h0 + 50;
+  case 3, psi(tt>=20) = deg2rad(60);
+  case 4, V(tt>=20) = V0+10; h(tt>=20) = h0+100;
+          psi(tt>=20) = deg2rad(90); psi(tt>=70) = deg2rad(180);
+end
+LCMD = timeseries([V psi h], tt);</pre>
+<p>Trong mô hình: <b>Modeling → Model Properties → Callbacks → InitFcn</b>, gõ <code>params_APF</code>. Đặt <b>Stop Time = 300</b>. Bài báo không nói kịch bản 5.1.2, 5.1.3 bắt đầu lúc nào; ở đây chọn t = 20 s.</p>
+</div>
+
+<div class="g" id="b1">
+<h3>Bước 1. Sửa kênh X</h3>
+<p>Không cần nối dây gì thêm, chỉ đổi tham số:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Khối</th><th>Tham số Gain</th></tr></thead><tbody>
+<tr><td data-l="Khối"><code>Gain</code></td><td data-l="Gain"><code>KX</code></td></tr>
+<tr><td data-l="Khối"><code>Gain2</code></td><td data-l="Gain"><code>KY</code></td></tr>
+<tr><td data-l="Khối"><code>Gain1</code></td><td data-l="Gain"><code>KZ</code></td></tr>
+</tbody></table></div>
+</div>
+
+<div class="g" id="b2">
+<h3>Bước 2. Điều kiện ban đầu</h3>
+<h4>2a. Thay 6 hàm truyền trong <code>Lead Mod</code> và <code>F1 Mod</code></h4>
+<p>Lấy khối từ <b>Library Browser → Simulink Extras → Additional Linear → Transfer Fcn (with initial outputs)</b>. Xóa <code>Transfer Fcn</code> cũ, đặt khối mới vào, <b>giữ nguyên dây</b> Inport → khối → Outport.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Khối</th><th>N</th><th>D</th><th>Y0</th><th>U0</th></tr></thead><tbody>
+<tr><td data-l="Khối">Tốc độ (<code>Transfer Fcn</code> cũ)</td><td data-l="N"><code>1</code></td><td data-l="D"><code>[tauv 1]</code></td><td data-l="Y0"><code>V0</code></td><td data-l="U0"><code>V0</code></td></tr>
+<tr><td data-l="Khối">Góc hướng (<code>Transfer Fcn1</code> cũ)</td><td data-l="N"><code>1</code></td><td data-l="D"><code>[tauwa*tauwb tauwa+tauwb 1]</code></td><td data-l="Y0"><code>0</code></td><td data-l="U0"><code>0</code></td></tr>
+<tr><td data-l="Khối">Độ cao (<code>Transfer Fcn2</code> cũ)</td><td data-l="N"><code>1</code></td><td data-l="D"><code>[tauha*tauhb tauha+tauhb 1]</code></td><td data-l="Y0"><code>h0</code></td><td data-l="U0"><code>h0</code></td></tr>
+</tbody></table></div>
+<h4>2b. Sửa giá trị đầu</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Khối</th><th>Initial condition / Value</th><th>Trước đây</th></tr></thead><tbody>
+<tr><td data-l="Khối"><code>X,Y,h,V,Psi,Psi_dot_Calc / Integrator</code></td><td data-l="Mới"><code>XL0(1)</code></td><td data-l="Cũ">0</td></tr>
+<tr><td data-l="Khối"><code>X,Y,h,V,Psi,Psi_dot_Calc / Integrator1</code></td><td data-l="Mới"><code>XL0(2)</code></td><td data-l="Cũ">100</td></tr>
+<tr><td data-l="Khối"><code>X,Y,h,V,Psi,Psi_dot_Calc1 / Integrator</code></td><td data-l="Mới"><code>P1(1)</code> = −100</td><td data-l="Cũ">0</td></tr>
+<tr><td data-l="Khối"><code>X,Y,h,V,Psi,Psi_dot_Calc1 / Integrator1</code></td><td data-l="Mới"><code>P1(2)</code> = 0</td><td data-l="Cũ">100</td></tr>
+<tr><td data-l="Khối"><code>Integrator</code> (ngoài, x)</td><td data-l="Mới"><code>RD1(1)</code></td><td data-l="Cũ">100</td></tr>
+<tr><td data-l="Khối"><code>Integrator1</code> (ngoài, y)</td><td data-l="Mới"><code>RD1(2)</code></td><td data-l="Cũ">100</td></tr>
+<tr><td data-l="Khối"><b><code>Integrator2</code></b> (e_int)</td><td data-l="Mới"><b><code>E1</code></b></td><td data-l="Cũ">[0;0;0;0;0]</td></tr>
+<tr><td data-l="Khối"><code>Rated Dist</code></td><td data-l="Mới"><code>RD1</code></td><td data-l="Cũ">[100;100;0]</td></tr>
+<tr><td data-l="Khối"><code>Constant3</code>, <code>Constant2</code></td><td data-l="Mới"><code>[V0; 0; h0]</code></td><td data-l="Cũ">[35;0;200]</td></tr>
+</tbody></table></div>
+<p class="note"><b>Integrator2 = E1</b> làm đầu ra bộ điều khiển bằng 0 tại t = 0. Thiếu nó, x tụt xuống −20 m ngay lúc khởi động dù máy bay đã đứng đúng đội hình.</p>
+<p class="note">Quy tắc: với ψ = 0, x, y tương đối phải bằng X_L − X_W và Y_L − Y_W (đã kiểm tra đúng trong mô hình). Bảng 4 của bài báo lấy hướng bay theo trục y, mô hình theo trục X, nên follower đặt ở (−100, 0) chứ không chép nguyên bảng.</p>
+</div>
+
+<div class="g" id="b3">
+<h3>Bước 3. Thêm follower UAV 3</h3>
+<ol>
+<li><b>Đổi <code>Goto5</code> (Psi_L) và <code>Goto6</code> (V_L) sang Tag visibility = <code>global</code></b>. Các Goto hiện để <code>local</code>; khi gom follower vào subsystem, From của Psi_L, V_L bên trong sẽ không thấy Goto ở ngoài.</li>
+<li>Chọn toàn bộ khối follower: <code>Constant2, Constant3, Sum1, Manual Switch, Demux, F1 Mod, …Calc1, Demux3, Relative_Pos_CALC, Integrator, Integrator1, Sum, Transfer Fcn, MATLAB Function, Integrator2, Gain, Gain1, Gain2, Mux1, Rated Dist, Demux4, Mux, Mux3, To Workspace1</code>, mọi Goto/From trừ <code>Goto5</code>, <code>Goto6</code>, cùng <code>Scope, Scope1–5, X&amp;Y&amp;Z, XY Graph</code>. Bấm <b>Ctrl+G</b>, đổi tên thành <code>Follower1</code>. Simulink tự tạo 3 Inport cho dây từ <code>Demux2</code>: h_L (out3), V_L (out4), ψ_L (out5).</li>
+<li>Copy <code>Follower1</code> thành <code>Follower2</code>. Nối 3 Inport của nó vào <b>cùng</b> <code>Demux2</code> out3, out4, out5.</li>
+<li>Trong <code>Follower2</code> đổi: <code>Rated Dist</code> = <code>RD2</code>; <code>Integrator</code> = <code>RD2(1)</code>; <code>Integrator1</code> = <code>RD2(2)</code>; <code>Integrator2</code> = <code>E2</code>; trong Calc1: <code>Integrator</code> = <code>P2(1)</code>, <code>Integrator1</code> = <code>P2(2)</code>; <code>To Workspace1</code> = <code>F2_pos</code>.</li>
+</ol>
+<p>Goto local trong mỗi subsystem không đụng nhau nên không phải đổi tên tag.</p>
+</div>
+
+<div class="g" id="b4">
+<h3>Bước 4. Kịch bản leader</h3>
+<p>Xóa <code>Constant1</code>, lấy khối <b>From Workspace</b> (Simulink → Sources), Data = <code>LCMD</code>, nối vào <code>Demux1</code> đúng chỗ cũ. Đổi kịch bản bằng biến <code>scen</code> trong <code>params_APF.m</code>.</p>
+</div>
+
+<div class="g" id="b5">
+<h3>Bước 5. Giới hạn bay pt (2)</h3>
+<p>Trong <code>Lead Mod</code> và mỗi <code>F1 Mod</code>, chèn khối <b>giữa Inport và hàm truyền</b>:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Kênh</th><th>Khối chèn</th><th>Tham số</th></tr></thead><tbody>
+<tr><td data-l="Kênh">Vc</td><td data-l="Khối">Saturation, rồi Rate Limiter</td><td data-l="Tham số">[Vmin, Vmax]; tốc độ đổi ±a_max</td></tr>
+<tr><td data-l="Kênh">ψc</td><td data-l="Khối">Rate Limiter</td><td data-l="Tham số">±g·tan φmax / V0</td></tr>
+<tr><td data-l="Kênh">hc</td><td data-l="Khối">Rate Limiter</td><td data-l="Tham số">±V0·tan θmax</td></tr>
+</tbody></table></div>
+<p>Bài báo không cho số. Ví dụ nếu tự chọn φmax = 30°, θmax = 15° thì ψ̇ ≤ 0,162 rad/s, ḣ ≤ 9,4 m/s. Ghi rõ trong báo cáo đây là giá trị tự chọn.</p>
+</div>
+
+<div class="g" id="b6">
+<h3>Bước 6. Đồ thị cho báo cáo</h3>
+<p>Sau khi chạy, vẽ từ <code>Leader_pos</code>, <code>F1_pos</code>, <code>F2_pos</code> (mỗi biến là [X; Y; h]):</p>
+<pre>L = squeeze(out.Leader_pos); A = squeeze(out.F1_pos); B = squeeze(out.F2_pos);
+figure; plot(L(1,:),L(2,:),'b', A(1,:),A(2,:),'g', B(1,:),B(2,:),'r'); axis equal; grid on
+legend('Leader','Follower 1','Follower 2'); xlabel('X (m)'); ylabel('Y (m)')   % giong Hinh 26</pre>
+<p>Đường cong x, y, z, V, ψ (Hình 16–24): chuột phải vào dây tín hiệu → <b>Log Selected Signals</b>.</p>
+</div>
+
+<div class="g" id="b7">
+<h3>Bước 7. APF cải tiến</h3>
+<h4>Khối mới</h4>
+<ul>
+<li><code>APF_L</code> (MATLAB Function) cho leader; <code>APF_F</code> (MATLAB Function) trong mỗi <code>Follower</code>.</li>
+<li>Constant <code>OBS</code> = [x y z R] cho từng vật cản (Bảng 10), tham số quỹ đạo (điểm đầu, góc ξ_traj).</li>
+</ul>
+<h4>Nối dây</h4>
+<div class="scroll"><table class="stack"><thead><tr><th>Tín hiệu</th><th>Từ</th><th>Đến</th></tr></thead><tbody>
+<tr><td data-l="Tín hiệu">Vị trí, V, ψ leader</td><td data-l="Từ"><code>Demux2</code> out1, out2, out4, out5</td><td data-l="Đến">vào <code>APF_L</code></td></tr>
+<tr><td data-l="Tín hiệu">ψc_APF leader</td><td data-l="Từ"><code>APF_L</code></td><td data-l="Đến"><code>Lead Mod</code> in2. <b>Bỏ dây</b> <span class="cut">Demux1 out2 → Lead Mod in2</span>: ở 5.2 leader luôn lái theo quỹ đạo + vật cản</td></tr>
+<tr><td data-l="Tín hiệu">Vị trí, V, ψ follower</td><td data-l="Từ"><code>Demux3</code> out1, out2, out4, out5</td><td data-l="Đến">vào <code>APF_F</code> (quỹ đạo dịch ±D: traj1/traj2)</td></tr>
+<tr><td data-l="Tín hiệu">ψc_APF, mode</td><td data-l="Từ"><code>APF_F</code></td><td data-l="Đến">khối <b>Switch</b> mới: in1 = ψc_APF, in2 = mode (ngưỡng 0,5), in3 = <code>Demux</code> out2; ra → <code>F1 Mod</code> in2. <b>Bỏ dây</b> <span class="cut">Demux out2 → F1 Mod in2</span></td></tr>
+<tr><td data-l="Tín hiệu">mode</td><td data-l="Từ"><code>APF_F</code></td><td data-l="Đến">thêm 1 cổng vào <code>MATLAB Function</code></td></tr>
+</tbody></table></div>
+<h4>Sửa 2 dòng trong <code>MATLAB Function</code></h4>
+<p>Để tích phân không dồn khi đang tránh vật cản; thiếu bước này follower giật mạnh lúc quay lại đội hình:</p>
+<pre>e_y_dot   = (1-mode)*(y_c - Y);
+e_psi_dot = (1-mode)*(psi_L - psi_W);</pre>
+<h4>Bên trong APF_F / APF_L</h4>
+<ul>
+<li>Pt (36)–(41): lực đẩy và lực hút; pt (44): lực tổng F.</li>
+<li>Pt (42) đặt mode = 1, pt (43) đặt mode = 0; pt (45)–(46) đổi ra ψc; pt (47) thoát cực trị.</li>
+<li>Tốc độ và độ cao vẫn lấy từ H∞ (<code>Gain</code>, <code>Gain1</code>), chỉ đổi kênh hướng.</li>
+<li>Cho 5.2: dùng Bảng 9 (cao 400 m, vị trí đầu). Giữ quy tắc của bước 2: x, y tương đối ban đầu = X_L − X_W, Y_L − Y_W.</li>
+</ul>
+<p>Thứ tự: dựng kịch bản 5.2.1 (1 UAV, Bảng 6–8) trước để kiểm APF, rồi mới ghép vào đội hình.</p>
+</div>
+
+<div class="g" id="day">
+<h3>Tóm tắt: đường tín hiệu nào phải sửa</h3>
+<ol>
+<li><span class="cut">Constant1 → Demux1</span> thành <code>From Workspace → Demux1</code> (bước 4).</li>
+<li>Trong <code>Lead Mod</code>, <code>F1 Mod</code>: chèn khối giới hạn giữa Inport và hàm truyền (bước 5).</li>
+<li><code>Demux2</code> out3/4/5 phía leader: thêm nhánh tới <code>Follower2</code> (bước 3).</li>
+<li>APF: bỏ <span class="cut">Demux1 out2 → Lead Mod in2</span> và <span class="cut">Demux out2 → F1 Mod in2</span>, đi qua APF/Switch (bước 7).</li>
+</ol>
+<p>Các dây còn lại của mô hình hiện tại đúng, không cần đổi.</p>
+</div>
+
+<h3 style="margin-top:40px;border-top:2px solid var(--ink);padding-top:14px">Thử thêm bước 1: leader rẽ +60° và lên +50 m tại t = 150 s</h3>
+<p>Chỉ đổi K_X, giữ nguyên K_Y và K_Z, điều kiện đầu cũ. Nếu đổi cả K_Y theo cùng cách quy đổi thì y vọt lên khoảng 448 m, nên chỉ đổi K_X.</p>
+<div class="res" id="res"></div>
+<p class="mute small">Sai lệch y gần bài báo (mục 5.1.3: 3–4,7 m). Sai lệch x khoảng 30 m, lớn hơn bài báo (3–4,6 m), nên cần tinh chỉnh hoặc giải lại LMI kênh X.</p>
+<div class="grid4">
+<div class="chart"><h3>x (m), đặt 100</h3><div class="fig sm" id="m1"></div></div>
+<div class="chart"><h3>y (m), đặt 100</h3><div class="fig sm" id="m2"></div></div>
+<div class="chart"><h3>z (m), đặt 0</h3><div class="fig sm" id="m3"></div></div>
+<div class="chart"><h3>Góc hướng (độ)</h3><div class="key" style="margin:0"><span><s class="d"></s>Leader</span><span><s></s>Follower</span></div><div class="fig sm" id="m4"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band plane">
+<div class="wrap two">
+<div>
+<h2>Phần APF cần xây</h2>
+<ul class="list">
+<li>Hàm thế cải tiến có hệ số biến dạng Γ và dịch gốc S, bán kính rẽ nhỏ nhất R_min = ‖v‖²/(g·tan φmax). Pt (36)–(39).</li>
+<li>Lực đẩy vật cản (40), trường dẫn về quỹ đạo (41), lực tổng F = ΣF_obs + (K_Fl/σmax)·F_traj (44).</li>
+<li>Bắt đầu tránh khi −K_alert(R_min + σ) &lt; d_iv &lt; 0 (42); kết thúc khi d_it &gt; σ (43).</li>
+<li>Lực tổng thành lệnh: Vc = ‖v_i‖, ψc = arctan(v_iy/v_ix), hc = ∫v_iz dt (45)–(46); thoát cực trị địa phương với a = 0,8, b = 1,2 (47).</li>
+<li>Khi tránh vật cản chỉ tắt kênh hướng; tốc độ, độ cao vẫn bám leader. Follower dùng quỹ đạo dịch song song traj1, traj2 cách D.</li>
+</ul>
+</div>
+<div>
+<h2>Kịch bản cần dựng</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Kịch bản</th><th>Dữ liệu từ bài báo</th></tr></thead>
+<tbody>
+<tr><td data-l="Kịch bản"><b>5.2.1</b> 1 UAV</td><td data-l="Dữ liệu">Xuất phát (0, 0, 400), 35 m/s, 45°. Vật cản (500, 450) R150, (800, 1000) R150, (1400, 1200) R100, cao 400. Đường bay tới (2000, 2000, 400).</td></tr>
+<tr><td data-l="Kịch bản"><b>5.2.2</b> 3 UAV</td><td data-l="Dữ liệu">Leader (0, 0, 400), follower (±100, 0, 400), 35 m/s, 0°. Vật cản (600, 50), (1200, −50), (1800, 50), R100. Đường bay tới (3000, 0, 400). So sánh Case 1 và Case 2.</td></tr>
+<tr><td data-l="Kịch bản"><b>Bảng 5</b></td><td data-l="Dữ liệu">K_mpf = 1, K_traj = 2, K_alert = 0,75, K_Fl = 0,8, σ = 1,3·R_obs.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Bài báo có chỗ chưa rõ</h2>
+<ul class="list">
+<li>Bảng 5 ghi K_alert = 0,75, phần lời sau pt (43) lại yêu cầu K_alert &gt; 1.</li>
+<li>Không có giá trị φmax, θmax, ξmax, d_s, R_obj, σmax và các giới hạn của pt (2): phải tự chọn và ghi rõ.</li>
+<li>Ma trận pt (32) không khớp hẳn pt (31): hàng cuối dùng e_y/s thay cho e_v/s.</li>
+<li>K_X in trong bài không ổn định nếu dùng với đại lượng có thứ nguyên.</li>
+</ul>
+</div>
+<div>
+<h2>File trong thư mục DKNM</h2>
+<div class="scroll">
+<table>
+<tbody>
+<tr><td><code>main.pdf</code></td><td>Bài báo gốc</td></tr>
+<tr><td><code>Improved_APF.slx</code></td><td>Mô hình gốc, lưu bằng R2025a, chưa sửa</td></tr>
+<tr><td><code>R2022b\Improved_APF.slx</code></td><td>Bản mở được bằng R2022b, chưa sửa nội dung</td></tr>
+<tr><td><code>Giai_thich_mo_hinh_Improved_APF.docx</code></td><td>Tài liệu giải thích bản Word</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="band plane"><div class="wrap">Số liệu trên trang lấy từ mô phỏng MATLAB R2022b ngày 01/12/2026 trên bản sao của mô hình; file của bạn không bị sửa.</div></footer>
+
+<script>
+{
+const D = {"cmp":{"t":[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,13.5,14,14.5,15,15.5,16,16.5,17,17.5,18,18.5,19,19.5,20,20.5,21,21.5,22,22.5,23,23.5,24,24.5,25,25.5,26,26.5,27,27.5,28,28.5,29,29.5,30,30.5,31,31.5,32,32.5,33,33.5,34,34.5,35,35.5,36,36.5,37,37.5,38,38.5,39,39.5,40,40.5,41,41.5,42,42.5,43,43.5,44,44.5,45,45.5,46,46.5,47,47.5,48,48.5,49,49.5,50,50.5,51,51.5,52,52.5,53,53.5,54,54.5,55,55.5,56,56.5,57,57.5,58,58.5,59,59.5,60,60.5,61,61.5,62,62.5,63,63.5,64,64.5,65,65.5,66,66.5,67,67.5,68,68.5,69,69.5,70,70.5,71,71.5,72,72.5,73,73.5,74,74.5,75,75.5,76,76.5,77,77.5,78,78.5,79,79.5,80,80.5,81,81.5,82,82.5,83,83.5,84,84.5,85,85.5,86,86.5,87,87.5,88,88.5,89,89.5,90,90.5,91,91.5,92,92.5,93,93.5,94,94.5,95,95.5,96,96.5,97,97.5,98,98.5,99,99.5,100,100.5,101,101.5,102,102.5,103,103.5,104,104.5,105,105.5,106,106.5,107,107.5,108,108.5,109,109.5,110,110.5,111,111.5,112,112.5,113,113.5,114,114.5,115,115.5,116,116.5,117,117.5,118,118.5,119,119.5,120,120.5,121,121.5,122,122.5,123,123.5,124,124.5,125,125.5,126,126.5,127,127.5,128,128.5,129,129.5,130,130.5,131,131.5,132,132.5,133,133.5,134,134.5,135,135.5,136,136.5,137,137.5,138,138.5,139,139.5,140,140.5,141,141.5,142,142.5,143,143.5,144,144.5,145,145.5,146,146.5,147,147.5,148,148.5,149,149.5,150,150.5,151,151.5,152,152.5,153,153.5,154,154.5,155,155.5,156,156.5,157,157.5,158,158.5,159,159.5,160,160.5,161,161.5,162,162.5,163,163.5,164,164.5,165,165.5,166,166.5,167,167.5,168,168.5,169,169.5,170,170.5,171,171.5,172,172.5,173,173.5,174,174.5,175,175.5,176,176.5,177,177.5,178,178.5,179,179.5,180,180.5,181,181.5,182,182.5,183,183.5,184,184.5,185,185.5,186,186.5,187,187.5,188,188.5,189,189.5,190,190.5,191,191.5,192,192.5,193,193.5,194,194.5,195,195.5,196,196.5,197,197.5,198,198.5,199,199.5,200,200.5,201,201.5,202,202.5,203,203.5,204,204.5,205,205.5,206,206.5,207,207.5,208,208.5,209,209.5,210,210.5,211,211.5,212,212.5,213,213.5,214,214.5,215,215.5,216,216.5,217,217.5,218,218.5,219,219.5,220,220.5,221,221.5,222,222.5,223,223.5,224,224.5,225,225.5,226,226.5,227,227.5,228,228.5,229,229.5,230,230.5,231,231.5,232,232.5,233,233.5,234,234.5,235,235.5,236,236.5,237,237.5,238,238.5,239,239.5,240,240.5,241,241.5,242,242.5,243,243.5,244,244.5,245,245.5,246,246.5,247,247.5,248,248.5,249,249.5,250,250.5,251,251.5,252,252.5,253,253.5,254,254.5,255,255.5,256,256.5,257,257.5,258,258.5,259,259.5,260],"vA":[0,62.7,99.1,103.2,76.5,28.6,-25.6,-69.6,-89.3,-76.9,-33.7,30.7,100.2,156.7,184.9,176.6,133.1,65.4,-8.6,-68.8,-98.3,-87.7,-38.4,37.4,120.3,187.8,221.2,210.3,156.5,73,-18.4,-93.1,-130.2,-118.2,-58.7,33.8,135.1,218.2,259.5,246.7,181.1,79,-33.2,-125.2,-171.3,-157.3,-85.1,27.8,151.9,253.9,305.3,290.2,210.6,85.8,-51.7,-164.9,-222.3,-206.1,-118.4,19.6,172.1,297.8,361.8,344.6,247.8,95.3,-73.2,-212.5,-283,-263.6,-156.6,11.5,197.1,350.3,428.2,407.1,289.2,103,-103.8,-277.2,-371.2,-359,-236.7,-29.2,209,413.6,528.5,519.4,386.1,167.3,-41.2,-30.5,150.4,273.3,288.1,198.7,41.5,-40.8,53.7,121.5,163.4,180.7,169.1,138.1,107.6,93.3,93.6,93.6,81.6,55,18.9,-17.2,-42.5,-47.9,-28.1,15,71.6,126.4,164.2,173.9,152.2,104,41.7,-17.9,-58.6,-69,-45.9,5.1,71,134.5,178.3,189.9,164.8,108.8,35.8,-34.9,-84,-97.3,-69.7,-7,74.9,154.3,209.5,224.6,194.2,124.9,34.5,-53.3,-114.1,-130.8,-97.4,-21.4,77.9,174.3,241.4,260,223.4,139.5,29.5,-77.6,-152.7,-174.3,-134.4,-41.4,81.2,201,285.3,309.8,266,163.3,28,-103.9,-195.9,-221.4,-171.8,-59.1,88,230.9,330.5,358.3,304,179.4,15.3,-146.1,-263,-303.8,-253.8,-118.2,71,262.8,405.2,458,404.7,258.5,65.5,-82.7,-63.8,56.4,150.7,181.9,147.1,59.5,-46.7,-112.8,-115.7,-92,-42.5,33.7,115.7,180.3,211.4,202.9,160.9,103.1,53.8,29.9,29.6,39.5,48.8,52.5,50.2,43.7,35.9,30.3,29.5,34.6,45,58.4,71.3,80.3,82.6,77.5,66.1,51.3,36.9,27,24.4,30,42.6,59.1,75,86,89,82.8,68.8,50.6,33,20.7,17.4,24.2,39.6,59.7,79.3,92.9,96.6,89.2,72.2,49.9,28.2,13.1,8.9,17.1,35.9,60.5,84.5,101.3,106,97.1,76.3,49.1,22.5,3.9,-1.5,8.3,31.2,61.4,90.8,111.5,117.6,106.8,81.5,48.2,15.5,-7.5,-14.3,-2.4,25.5,62.4,98.5,124.1,131.7,118.7,87.9,47.1,7,-21.3,-29.9,-15.6,18.3,63.5,107.9,139.4,149,133.4,95.9,45.9,-3.2,-38.3,-49.1,-31.9,9.5,64.7,119.2,158.1,170.2,151.4,105.7,44.6,-15.7,-58.9,-72.6,-51.9,-1.5,66.1,132.9,180.9,196.2,173.6,117.9,43.2,-30.9,-84.2,-101.3,-76.5,-15.1,67.6,149.7,208.7,228.1,200.9,133.1,41.6,-49.3,-115,-136.6,-106.8,-32,69.2,169.9,242.8,267.1,234.5,151.8,40,-71.6,-152.6,-179.8,-144,-52.8,70.9,194.5,284.4,314.9,275.7,175.1,38.3,-98.7,-198.5,-232.7,-189.8,-78.7,72.6,224.3,335.1,373.6,326.5,203.8,36.5,-131.5,-254.6,-297.6,-246.1,-110.8,74.3,260.5,397.1,445.3,388.9,239.6,34.9,-171.4,-323.1,-377.1,-315.2,-150.5,75.9,304.4,472.8,533.3,465.6,283.7,33.4,-219.8,-407,-475.1,-401.5,-201.1,76,357,565.3,642.1,561.7,340.6,34.9,-272.4,-482.4,-495,-324.7,-61,228.9,470.9,596.7,568.4,387.7,126.5,177.1,363.3,450.4,434.4,336.1,336.9,519.6,596.4,504.7,402,625.7,686.2,562.6,605.3,947.8,1054,1005.7,1322.9,1410.6,1120.7,1555.6,2093.3,2197.2,2518.3,3100.1,3667.8,4209.3,4756.4,5736.1,6852.4,7978.7,8813.1,11019.6,12729.7,14991.5,17332.5,20808.5,23843.9,27986.6,32642.1,37378.3,43011.4,43710,48027.5,51540.2,58718.5,66526.7,77409.3,89349.8,105269.4,122681,145077.7,170023.6,201032.3,239125.1,284398.8,335705,400867.8,476009.9,564883.5,672052.5,799785.3,951951,1.1334028E+6,1.3498436E+6,1.6070356E+6,1.9109168E+6,2.2728083E+6,2.7057175E+6,3.2200883E+6,3.8300606E+6,4.5585128E+6,5.4234687E+6,6.4524515E+6,7.6772002E+6,9.1343111E+6,1.08680269E+7,1.29308252E+7,1.53852046E+7,1.83054164E+7,2.17799745E+7,2.59140193E+7,3.08327693E+7,3.6685154E+7,4.36484016E+7,5.19333555E+7,6.17909589E+7,7.35196425E+7,8.74745228E+7,1.040783014E+8,1.238336594E+8,1.473388427E+8,1.753055757E+8,2.085808343E+8,2.481720754E+8,2.952783654E+8],"vB":[0,20,35.6,47,54.7,59,60.5,59.7,57.2,53.6,49.4,45,40.8,37,34.1,31.9,30.8,30.6,31.3,32.8,34.9,37.6,40.6,43.7,46.8,49.8,52.5,54.9,56.8,58.3,59.3,59.9,60,59.8,59.3,58.6,57.6,56.7,55.7,54.7,53.8,53.1,52.5,52.1,51.8,51.8,51.8,52.1,52.4,52.8,53.2,53.6,54.1,54.5,54.9,55.2,55.5,55.7,55.8,55.9,55.9,55.8,55.7,55.6,55.4,55.2,55.1,54.9,54.8,54.7,54.6,54.5,54.5,54.5,54.5,54.6,54.6,54.7,54.8,54.8,54.9,55,55,55.1,55.1,55.1,55.1,55.1,55.1,55.1,55.1,55.1,55.1,55,55,55,55,54.9,54.9,54.9,54.9,54.9,54.9,54.9,54.9,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55],"xA":[100,85.8,50,7.4,-26.6,-39.1,-23.3,19.4,79.9,143.7,194.4,218.4,209,167.9,105.8,38.9,-14.4,-38.9,-26.9,19.8,89.6,164.4,224.1,251.9,239.2,188.2,111.3,28.6,-37.4,-68.4,-54.6,1.8,86.8,178.4,251.8,286.4,271.4,209.2,115.2,13.7,-67.7,-106.3,-90,-21.4,82.6,194.9,285.1,328.1,310.4,234.8,119.9,-4.3,-104.5,-152.4,-133.3,-50,76.9,214.6,326,379.6,359,267.1,126.6,-26.1,-149.5,-209.3,-186.5,-85,70.8,239.4,375.1,440.3,415.3,303.5,132.3,-53.5,-204.2,-277.7,-252.5,-133.4,50.4,255.2,435.3,533.9,516,385.5,173.8,-63.9,-260.9,-346.2,-186.3,282.6,312.6,159.9,-20,-169.1,-203.3,106.9,208.6,148.6,115.8,67.3,22.8,5.4,22.5,54.2,69.5,60.8,41,25,23,39.4,72.8,117.7,163.7,196.9,204.8,183.4,138,80.6,26.5,-9.5,-16.9,7.2,56.7,118.4,175.9,213.9,222.3,197.6,145.5,79.2,16.1,-26.3,-35.9,-8.9,48.8,122.9,193.9,242,253.1,222.9,158.1,75.4,-3.5,-56.8,-69.2,-35.9,35.6,126.8,213.4,271.8,285.5,249.2,171,70.7,-25,-90.1,-105.8,-66.1,20.1,131.3,238.4,311.9,330.3,286.4,190.4,66.5,-52.5,-133.9,-154.1,-105.3,1.7,138.7,267.8,354.4,374.8,321.2,205.5,56.9,-85.3,-182.4,-207.2,-151.6,-28.3,133.3,298.2,424.1,465.8,408.8,267.1,76.1,-112.7,-243.6,-258.8,-71.7,221.5,259.9,179.1,70.1,-29.5,-89.9,-68.3,48.4,132.4,174.8,228.9,257,240.3,187.3,114.5,42.6,-6.3,-15.1,17.1,64.7,96.8,106.9,103.6,95.7,88.7,85.8,88.3,95.9,106.4,117,124.3,125.7,120.5,109.8,96.2,83.3,74.6,72.6,78.1,89.8,104.8,119,128.6,130.7,124.6,111.6,95,79.1,68.5,66,72.8,87.1,105.5,123,134.9,137.6,130.2,114.4,94,74.6,61.4,58.3,66.4,84,106.5,128,142.6,146.2,137.2,117.9,93,69.1,52.9,48.9,58.7,80.1,107.6,134,152.1,156.6,145.8,122.2,91.8,62.5,42.4,37.3,49.2,75.2,108.9,141.4,163.6,169.4,156.4,127.6,90.4,54.4,29.6,23.2,37.4,69.2,110.4,150.2,177.8,185,169.4,134.4,88.7,44.6,14,5.8,23,61.7,112.2,161.1,195,204.3,185.4,142.7,86.9,32.7,-5,-15.4,5.2,52.4,114.2,174.2,216.1,227.8,205.1,153,84.7,18.2,-28.3,-41.5,-16.6,40.9,116.5,190.2,241.8,256.6,229.4,165.9,82.3,0.6,-56.8,-73.5,-43.5,26.6,119.1,209.5,273.3,292,259.1,181.8,79.5,-20.7,-91.5,-112.6,-76.5,8.8,122,233.1,311.7,335.4,295.8,201.6,76.4,-46.6,-134,-160.6,-117.2,-13.2,125.3,261.6,358.6,388.5,340.9,226.1,73,-78.1,-185.6,-219.4,-167.2,-40.5,128.9,296.2,415.9,453.7,396.4,256.4,69.1,-116.2,-249.1,-291.5,-228.7,-74.3,132.9,338.3,485.9,533.4,464.6,294.1,64.9,-162.6,-326.4,-379.9,-304.5,-116.6,136.5,388.7,571.5,632.2,550,342.4,61.8,-218,-420.5,-486.8,-386.9,-106.5,278.3,518.9,618.5,590.8,423.3,161.7,-126.2,-360.4,-320.8,415.9,200.3,58.6,-126,-176.8,175.5,199.6,-75.6,-313.8,35.2,189.1,-181.3,-364.2,412.8,195.2,-214.3,-139,208.5,-509.9,-859.3,601.1,191.3,-811.3,959.6,187.9,-473.7,886.2,-1181.7,-750.5,-8.2,1069.7,1910.7,892.3,1308.3,-2655.9,694.9,-940.1,2602.8,-4978.7,-6544.2,-408.5,-2602.8,-24034.8,-31674.3,26160.7,-43610.4,-45939.7,49153.6,47662.8,46046.6,-60304,56591.4,43494.9,39200.9,82745.1,-60247.7,8091.9,-78959.9,99093.7,47579.5,6190.3,-2227.1,19847.7,67742.8,103600.7,-3787.6,-98513.7,-5386.3,91382,-64340.8,7097.3,-18177.6,19576.4,-1969.3,-4999.8,3518.3,1809.7,-2200.9,1937.5,-1488.3,-2271.1,-4177.4,4942.7,-8055.5,6413.5,-4167.2,10418.5,-5821.1,9233.8,12546.4,-12968.3,10109.5,23382.4,-12734.5,12928.5,26469.2],"xB":[100,97.1,89.1,77.5,64,50,36.5,24.6,14.9,8,4,3.2,5.2,9.9,16.7,25.3,35.1,45.5,56.1,66.3,75.9,84.4,91.6,97.4,101.7,104.5,106.1,106.3,105.6,104.1,101.9,99.4,96.8,94.2,91.8,89.7,88.1,86.9,86.3,86.2,86.5,87.3,88.3,89.7,91.2,92.8,94.4,95.9,97.3,98.5,99.5,100.3,100.8,101.2,101.3,101.2,101.1,100.7,100.4,99.9,99.5,99.1,98.7,98.4,98.2,98,97.9,97.9,98,98.1,98.3,98.5,98.8,99,99.3,99.5,99.7,99.9,100,100.1,100.2,100.2,100.2,100.2,100.2,100.1,100.1,100,99.9,99.9,99.8,99.8,99.7,99.7,99.7,99.7,99.7,99.7,99.8,99.8,99.8,99.9,99.9,99.9,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]},"man":{"t":[100,100.5,101,101.5,102,102.5,103,103.5,104,104.5,105,105.5,106,106.5,107,107.5,108,108.5,109,109.5,110,110.5,111,111.5,112,112.5,113,113.5,114,114.5,115,115.5,116,116.5,117,117.5,118,118.5,119,119.5,120,120.5,121,121.5,122,122.5,123,123.5,124,124.5,125,125.5,126,126.5,127,127.5,128,128.5,129,129.5,130,130.5,131,131.5,132,132.5,133,133.5,134,134.5,135,135.5,136,136.5,137,137.5,138,138.5,139,139.5,140,140.5,141,141.5,142,142.5,143,143.5,144,144.5,145,145.5,146,146.5,147,147.5,148,148.5,149,149.5,150,150.5,151,151.5,152,152.5,153,153.5,154,154.5,155,155.5,156,156.5,157,157.5,158,158.5,159,159.5,160,160.5,161,161.5,162,162.5,163,163.5,164,164.5,165,165.5,166,166.5,167,167.5,168,168.5,169,169.5,170,170.5,171,171.5,172,172.5,173,173.5,174,174.5,175,175.5,176,176.5,177,177.5,178,178.5,179,179.5,180,180.5,181,181.5,182,182.5,183,183.5,184,184.5,185,185.5,186,186.5,187,187.5,188,188.5,189,189.5,190,190.5,191,191.5,192,192.5,193,193.5,194,194.5,195,195.5,196,196.5,197,197.5,198,198.5,199,199.5,200,200.5,201,201.5,202,202.5,203,203.5,204,204.5,205,205.5,206,206.5,207,207.5,208,208.5,209,209.5,210,210.5,211,211.5,212,212.5,213,213.5,214,214.5,215,215.5,216,216.5,217,217.5,218,218.5,219,219.5,220,220.5,221,221.5,222,222.5,223,223.5,224,224.5,225,225.5,226,226.5,227,227.5,228,228.5,229,229.5,230,230.5,231,231.5,232,232.5,233,233.5,234,234.5,235,235.5,236,236.5,237,237.5,238,238.5,239,239.5,240,240.5,241,241.5,242,242.5,243,243.5,244,244.5,245,245.5,246,246.5,247,247.5,248,248.5,249,249.5,250,250.5,251,251.5,252,252.5,253,253.5,254,254.5,255,255.5,256,256.5,257,257.5,258,258.5,259,259.5,260,260.5,261,261.5,262,262.5,263,263.5,264,264.5,265,265.5,266,266.5,267,267.5,268,268.5,269,269.5,270,270.5,271,271.5,272,272.5,273,273.5,274,274.5,275,275.5,276,276.5,277,277.5,278,278.5,279,279.5,280,280.5,281,281.5,282,282.5,283,283.5,284,284.5,285,285.5,286,286.5,287,287.5,288,288.5,289,289.5,290,290.5,291,291.5,292,292.5,293,293.5,294,294.5,295,295.5,296,296.5,297,297.5,298,298.5,299,299.5,300,300.5,301,301.5,302,302.5,303,303.5,304,304.5,305,305.5,306,306.5,307,307.5,308,308.5,309,309.5,310,310.5,311,311.5,312,312.5,313,313.5,314,314.5,315,315.5,316,316.5,317,317.5,318,318.5,319,319.5,320,320.5,321,321.5,322,322.5,323,323.5,324,324.5,325,325.5,326,326.5,327,327.5,328,328.5,329,329.5,330,330.5,331,331.5,332,332.5,333,333.5,334,334.5,335,335.5,336,336.5,337,337.5,338,338.5,339,339.5,340,340.5,341,341.5,342,342.5,343,343.5,344,344.5,345,345.5,346,346.5,347,347.5,348,348.5,349,349.5,350,350.5,351,351.5,352,352.5,353,353.5,354,354.5,355,355.5,356,356.5,357,357.5,358,358.5,359,359.5,360,360.5,361,361.5,362,362.5,363,363.5,364,364.5,365,365.5,366,366.5,367,367.5,368,368.5,369,369.5,370,370.5,371,371.5,372,372.5,373,373.5,374,374.5,375,375.5,376,376.5,377,377.5,378,378.5,379,379.5,380,380.5,381,381.5,382,382.5,383,383.5,384,384.5,385,385.5,386,386.5,387,387.5,388,388.5,389,389.5,390,390.5,391,391.5,392,392.5,393,393.5,394,394.5,395,395.5,396,396.5,397,397.5,398,398.5,399,399.5,400],"x":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100.21,101.74,105.19,109.96,114.86,118.78,121.11,121.69,120.67,118.28,114.8,110.5,105.64,100.49,95.26,90.17,85.4,81.11,77.41,74.38,72.08,70.54,69.74,69.67,70.27,71.48,73.21,75.36,77.84,80.51,83.28,86.03,88.66,91.09,93.25,95.09,96.58,97.71,98.5,98.96,99.14,99.08,98.83,98.45,97.98,97.48,96.99,96.55,96.18,95.91,95.76,95.71,95.78,95.94,96.2,96.52,96.9,97.31,97.73,98.14,98.53,98.89,99.2,99.46,99.66,99.81,99.91,99.95,99.96,99.93,99.88,99.8,99.72,99.64,99.56,99.49,99.43,99.39,99.37,99.37,99.38,99.41,99.45,99.51,99.57,99.63,99.69,99.76,99.81,99.87,99.91,99.95,99.97,99.99,100,100.01,100.01,100,99.99,99.97,99.96,99.95,99.93,99.92,99.91,99.91,99.91,99.91,99.91,99.91,99.92,99.93,99.94,99.95,99.96,99.97,99.98,99.98,99.99,100,100,100,100,100,100,100,100,100,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,99.99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"y":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100.54,101.97,103.21,103.54,103.02,102.16,101.4,100.93,100.74,100.74,100.86,101.02,101.19,101.35,101.47,101.55,101.58,101.55,101.47,101.35,101.2,101.02,100.84,100.66,100.49,100.35,100.24,100.16,100.1,100.06,100.03,100.02,100.01,100.01,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"z":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0.07,-1.25,-0.87,-0.41,-0.18,-0.08,-0.04,-0.02,-0.01,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,-0,0,-0,-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0,0,0,0,-0,0,0,0,-0,0,0,0,0,-0,0,0,-0,0,0,-0,0,0,0,-0,0,0,0,0,-0,-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0,0,0,-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0,0,-0,0,0,0,0,0,0,0,0,0,-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"pL":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.1,6.35,16.96,27.53,36.44,43.37,48.49,52.16,54.72,56.48,57.67,58.47,59,59.35,59.58,59.73,59.83,59.89,59.93,59.95,59.97,59.98,59.99,59.99,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"pW":[-0,0,-0,0,-0,0,0,0,0,-0,-0,0,-0,0,0,0,-0,0,-0,0,-0,-0,0,-0,0,0,0,-0,0,-0,0,-0,0,0,0,-0,0,-0,0,0,-0,0,-0,0,0,-0,0,0,0,0,0,-0,0,-0,0,-0,-0,0,-0,0,0,-0,-0,-0,-0,-0,0,0,0,0,-0,0,0,-0,0,-0,0,-0,0,-0,0,0,0,-0,-0,0,-0,0,-0,0,-0,-0,-0,0,0,-0,-0,0,0,0,0,0.14,1.24,3.88,7.87,12.58,17.42,22.04,26.29,30.18,33.73,36.99,39.98,42.72,45.22,47.5,49.55,51.39,53.02,54.43,55.65,56.68,57.52,58.2,58.72,59.12,59.41,59.61,59.75,59.84,59.9,59.93,59.95,59.97,59.98,59.98,59.98,59.99,59.99,59.99,59.99,59.99,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}};
+
+const tilesA = [
+ ["ok","Mô hình dẫn đường","Pt (1)"],
+ ["ok","Động học tương đối","Pt (3)"],
+ ["ok","Lái tự động, 3 hàm truyền","Pt (4)(5), Bảng 3"],
+ ["ok","H∞ kênh Y","K_Y, pt (16)–(24)"],
+ ["ok","H∞ kênh Z","K_Z, pt (25)–(29)"],
+ ["wrong","H∞ kênh X","K_X sai đơn vị, mất ổn định"],
+ ["wrong","Điều kiện ban đầu","V, h bắt đầu từ 0"],
+ ["miss","Follower thứ hai","UAV 3, Bảng 2"],
+ ["miss","Kịch bản 5.1.1–5.1.4","Chỉ có 1 lệnh hằng"],
+ ["miss","Giới hạn bay","Pt (2)"]
+];
+const tilesB = [
+ ["miss","Hàm thế cải tiến","Pt (36)–(39)"],
+ ["miss","Lực đẩy vật cản","Pt (40)"],
+ ["miss","Trường dẫn về quỹ đạo","Pt (41)"],
+ ["miss","Điều kiện bắt đầu, kết thúc","Pt (42)(43)"],
+ ["miss","Lực tổng thành lệnh","Pt (44)–(46)"],
+ ["miss","Thoát cực trị địa phương","Pt (47)"],
+ ["miss","Chuyển chế độ đội hình","Mục 4.3, Hình 12–13"],
+ ["miss","Mô phỏng 5.2.1, 5.2.2","Bảng 5–11"]
+];
+const lab = {ok:"Có",wrong:"Sai",miss:"Thiếu"};
+const tile = t => `<div class="tile ${t[0]}"><b>${t[1]}</b><i>${t[2]}</i><em>${lab[t[0]]}</em></div>`;
+document.getElementById("tA").innerHTML = tilesA.map(tile).join("");
+document.getElementById("tB").innerHTML = tilesB.map(tile).join("");
+
+const gaps = [
+ ["Ổn định kênh X","Follower bám, sai lệch x < 2 m (5.1.1)","Dao động, phân kỳ sau ~220 s","c","Nghiêm trọng"],
+ ["Tránh vật cản bằng APF","Mục 4, pt (36)–(47), Bảng 5–11","Không có","c","Thiếu lớn"],
+ ["Follower thứ hai (UAV 3)","Đội hình chữ V, UAV 3 ở [100; −100; 0]","Chỉ 1 follower","m","Thiếu"],
+ ["Điều kiện ban đầu","V = 35 m/s, h = 200 m, vị trí theo Bảng 4","V, h từ 0; leader, follower cùng điểm (0, 100)","m","Sai"],
+ ["Kịch bản leader","Tăng tốc 20 m/s; lên 50 m; rẽ +60°; kết hợp tại 20 s và 70 s","Một lệnh hằng [55; 0; 200]","m","Thiếu"],
+ ["Giới hạn bay","Pt (2): ψ̇, ḣ, gia tốc, V","Không có","m","Thiếu"],
+ ["Thời gian mô phỏng","100–200 s","10 s","m","Sai"],
+ ["Đồ thị kết quả","Hình 16–33","Chỉ có Scope, chưa có script vẽ","m","Thiếu"]
+];
+document.getElementById("gaps").innerHTML = gaps.map((g,i)=>`<tr><td class="n" data-l="#">${i+1}</td><td data-l="Hạng mục"><b>${g[0]}</b></td><td data-l="Bài báo">${g[1]}</td><td data-l="Mô hình">${g[2]}</td><td data-l="Mức độ"><span class="chip ${g[3]}">${g[4]}</span></td></tr>`).join("");
+
+const laneL = [
+ ["Constant1","Lệnh leader [Vc; ψc; hc] = [55; 0; 200]",1],
+ ["Lead Mod","V/Vc = 1/(3s+1); ψ/ψc = 1/(s²+2s+1); h/hc = 1/(s²+2,9s+1)",0],
+ ["X,Y,h,V,Psi,Psi_dot_Calc","Ẋ = V·cos ψ, Ẏ = V·sin ψ; ψ̇ qua bộ vi phân lọc s/(0,01s+1)",0],
+ ["Relative_Pos_CALC","ẋ = V_L·cos(ψL − ψW) + ψ̇W·y − V_W; ẏ = V_L·sin(ψL − ψW) − ψ̇W·x; tích phân ra x, y",0],
+ ["Sum + Transfer Fcn","z = h_W − h_L; ξ = ż",0]
+];
+const laneF = [
+ ["MATLAB Function","Sai lệch e = [x_c − x, y_c − y, z_c − z, ψL − ψW, V_L − V_W], tích phân ở Integrator2; ghép X_X, X_Y, X_Z",0],
+ ["Gain, Gain2, Gain1","K_X → ΔVc; K_Y → Δψc; K_Z → Δhc",1],
+ ["Sum1","Cộng trạng thái cân bằng [35; 0; 200]",0],
+ ["Manual Switch → F1 Mod","Lệnh tuyệt đối vào follower, cùng 3 hàm truyền như leader",0],
+ ["X,Y,h,V,Psi,Psi_dot_Calc1","Vị trí, V_W, ψW, ψ̇W, h_W của follower",0]
+];
+const st = s => `<li${s[2]?' class="k"':''}><b><code>${s[0]}</code></b>${s[1]}</li>`;
+document.getElementById("laneL").innerHTML = laneL.map(st).join("");
+document.getElementById("laneF").innerHTML = laneF.map(st).join("");
+
+const steps = [
+ ["Tạo file thông số","params_APF.m chứa τ, K, vị trí đầu, kịch bản; gọi ở InitFcn. Stop Time 300 s.","Làm trước"],
+ ["Sửa kênh X","Gain = KX (đã đổi đơn vị), Gain2 = KY, Gain1 = KZ. Không nối dây.","Đã thử"],
+ ["Điều kiện ban đầu","Thay 6 hàm truyền bằng loại có giá trị đầu; sửa 9 giá trị đầu, quan trọng nhất Integrator2 = E1.","Đã thử"],
+ ["Thêm follower UAV 3","Goto5, Goto6 sang global; Ctrl+G gom follower; copy và đổi thông số.","Đề xuất"],
+ ["Kịch bản leader","Constant1 thành From Workspace (LCMD), 4 kịch bản 5.1.1–5.1.4.","Đã thử"],
+ ["Giới hạn bay pt (2)","Saturation, Rate Limiter giữa Inport và hàm truyền. Bài báo không cho số.","Đề xuất"],
+ ["Đồ thị cho báo cáo","Vẽ từ Leader_pos, F1_pos, F2_pos; log tín hiệu để vẽ Hình 16–24.","Đề xuất"],
+ ["APF cải tiến","APF_L, APF_F theo pt (36)–(47), Switch kênh ψc, khóa tích phân e_y, e_ψ khi tránh vật cản.","Đề xuất"]
+];
+document.getElementById("steps").innerHTML = steps.map((s,i)=>`<li class="${s[2]==='Đã thử'?'done':''}"><span class="no">${i}</span><div><h3>${s[0]}</h3><p>${s[1]} <a href="#b${i}">Chi tiết</a></p></div><span class="chip ${s[2]==='Đã thử'?'c':(s[2]==='Làm trước'?'m':'')}">${s[2]}</span></li>`).join("");
+
+const M = D.man, after = M.t.map((t,i)=>t>=150?i:-1).filter(i=>i>=0);
+const mn = a => Math.min(...after.map(i=>a[i])), mx = a => Math.max(...after.map(i=>a[i]));
+const f1 = v => v.toFixed(1).replace(".",","), f2 = v => v.toFixed(2).replace(".",",");
+const res = [
+ [f1(mx(M.y)-100)+" m","y lệch lớn nhất"],
+ [f2(Math.abs(mn(M.z)))+" m","z lệch lớn nhất"],
+ [f1(100-mn(M.x))+" m","x lệch lớn nhất"],
+ [f2(M.pW[M.pW.length-1])+"°","góc hướng cuối"],
+ ["100 / 100 / 0","x / y / z cuối (m)"]
+];
+document.getElementById("res").innerHTML = res.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join("");
+
+const nice = (lo,hi,n) => { const s = (hi-lo)/n, p = 10**Math.floor(Math.log10(s)), m = [1,2,2.5,5,10].find(k=>k*p>=s)*p; const out=[]; for(let v=Math.ceil(lo/m)*m; v<=hi+1e-9; v+=m) out.push(+v.toFixed(6)); return out; };
+const fmt = v => (Math.abs(v)%1 ? v.toFixed(1) : String(v)).replace(".",",").replace("-","−");
+function chart(id, o){
+ const el = document.getElementById(id);
+ const draw = () => {
+  const W = el.clientWidth, H = el.clientHeight; if(!W||!H) return;
+  const L = 46, R = 10, T = 8, B = 28, w = W-L-R, h = H-T-B;
+  const sx = t => L + (t-o.x0)/(o.x1-o.x0)*w, sy = v => T + (1-(v-o.y0)/(o.y1-o.y0))*h;
+  const yt = nice(o.y0,o.y1,o.ny||5), xt = nice(o.x0,o.x1, W<520?3:6);
+  let s = `<defs><clipPath id="k${id}"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
+  s += yt.map(v=>`<line x1="${L}" x2="${L+w}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${fmt(v)}</text>`).join("");
+  s += xt.map(v=>`<text x="${sx(v)}" y="${H-8}" text-anchor="middle">${fmt(v)}</text>`).join("");
+  s += `<text x="${L+w}" y="${H-8}" text-anchor="end" style="display:${W<420?'none':'block'}"></text>`;
+  if(o.ref!==undefined) s += `<line x1="${L}" x2="${L+w}" y1="${sy(o.ref)}" y2="${sy(o.ref)}" stroke="var(--mute)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+  s += `<g clip-path="url(#k${id})">` + o.series.map(se=>{
+   const d = o.t.map((t,i)=>`${i?'L':'M'}${sx(t).toFixed(1)},${sy(Math.max(o.y0-1e3,Math.min(o.y1+1e3,se.y[i]))).toFixed(1)}`).join("");
+   return `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+  }).join("") + `</g>`;
+  s += `<line x1="${L}" x2="${L+w}" y1="${T+h}" y2="${T+h}" stroke="var(--ink)" stroke-width="1"/>`;
+  el.innerHTML = `<svg role="img" aria-label="${o.label}">${s}</svg>`;
+ };
+ const ro = new ResizeObserver(draw); ro.observe(el); draw();
+}
+const C = D.cmp;
+chart("c1",{t:C.t,x0:0,x1:260,y0:-150,y1:350,ref:55,label:"Tốc độ follower",series:[{y:C.vA,c:"var(--old)",w:1.5},{y:C.vB,c:"var(--ink)",w:3}]});
+chart("c2",{t:C.t,x0:0,x1:260,y0:-400,y1:400,ref:100,label:"Khoảng cách x",series:[{y:C.xA,c:"var(--old)",w:1.5},{y:C.xB,c:"var(--ink)",w:3}]});
+chart("m1",{t:M.t,x0:100,x1:400,y0:60,y1:130,ref:100,ny:4,label:"x",series:[{y:M.x,c:"var(--ink)",w:2.5}]});
+chart("m2",{t:M.t,x0:100,x1:400,y0:99,y1:104,ref:100,ny:4,label:"y",series:[{y:M.y,c:"var(--ink)",w:2.5}]});
+chart("m3",{t:M.t,x0:100,x1:400,y0:-1.5,y1:0.25,ref:0,ny:4,label:"z",series:[{y:M.z,c:"var(--ink)",w:2.5}]});
+chart("m4",{t:M.t,x0:100,x1:400,y0:-5,y1:65,ny:4,label:"Góc hướng",series:[{y:M.pL,c:"var(--mute)",w:2,dash:1},{y:M.pW,c:"var(--ink)",w:2.5}]});
+}
+</script>

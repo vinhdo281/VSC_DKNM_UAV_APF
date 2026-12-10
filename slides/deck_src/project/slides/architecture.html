@@ -1,0 +1,28 @@
+<section id="architecture" data-transition="fade">
+<div class="hdr"><h2>Kiến trúc đội hình chữ V và mô hình động học 3 UAV</h2><p class="sub">Leader dẫn đường, hai Follower giữ vị trí tương đối bằng bộ điều khiển H∞</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="row">
+<div class="col" style="width:700px;">
+<img class="fig" src="/_blob/26a66581706dd2e6f9e59c517b73f55d" alt="Sơ đồ Simulink Formation_APF_52: Lead Mod, khối APF_L, Follower1 và Follower2" style="width:700px;height:493px;">
+<p class="cap">Luồng tín hiệu trên sơ đồ Formation_APF_52: Lead Mod → khối tích phân X, Y, h, V, ψ → (h_L, V_L, ψ_L) tới Follower1 và Follower2; APF_L đưa ψ_c vào Leader.</p>
+</div>
+<div class="col" style="width:924px;">
+<div class="note">
+<h3>Phối hợp Leader–Follower theo chữ V</h3>
+<p class="sm">Mỗi Follower đo vị trí tương đối (x, y, z) so với Leader rồi so với giá trị đặt: RD1 = [100; 100; 0] và RD2 = [100; −100; 0], nghĩa là lùi 100 m phía sau, lệch ±100 m hai bên, cùng độ cao; Leader nằm ở đỉnh chữ V. Bộ điều khiển H∞ có thêm khâu tích phân sai lệch để triệt sai số tĩnh.</p>
+</div>
+<div class="note navy">
+<h3>Ba kênh lái và ý nghĩa vật lý</h3>
+<p class="sm"><b>Tốc độ V — 1/(3s + 1).</b> Quán tính bậc 1: động cơ và lực cản làm tốc độ đáp ứng chậm một nhịp so với lệnh ga, hằng số thời gian 3 s.</p>
+<p class="sm"><b>Hướng ψ — 1/(s² + 2s + 1).</b> Bậc 2: phải nghiêng cánh trước rồi hướng bay mới đổi; mỗi bậc có hằng số thời gian 1 s.</p>
+<p class="sm"><b>Độ cao h — 1/(s² + 2,9s + 1).</b> Bậc 2: lệnh độ cao đi qua góc dốc rồi mới thành độ cao, nên có hai hằng số thời gian 0,4 s và 2,5 s.</p>
+</div>
+<div class="note">
+<h3>Bao bay pt (2)</h3>
+<p class="sm">Lệnh bị chặn trước khi vào các hàm truyền: ψ_c qua Rate Limiter ±0,1618 rad/s (φmax = 30°), h qua ±9,38 m/s (θmax = 15°), V trong [20; 70] m/s với |a| ≤ 5 m/s². Đây là các thông số tự chọn, ghi trong GIA_DINH.md.</p>
+</div>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">3 / 10</p></div>
+<aside>Cơ chế phối hợp: Leader đi theo quỹ đạo kế hoạch, mỗi Follower tự đo sai lệch vị trí tương đối với Leader và bám giá trị đặt RD1 hoặc RD2 để tạo chữ V. Ba kênh lái của mỗi UAV là các hàm truyền bậc 1 (tốc độ) và bậc 2 (hướng, độ cao), nên mọi lệnh đều đáp ứng có trễ; chính độ trễ này giải thích các sai lệch tạm thời ở slide 6. Bao bay pt (2) là giới hạn mà bộ điều khiển không được vượt.</aside>
+</section>

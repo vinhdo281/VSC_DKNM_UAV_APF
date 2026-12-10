@@ -1,0 +1,17 @@
+# Cấu hình Claude Code cục bộ
+.claude/
+
+# Ảnh chụp toàn màn hình (lộ taskbar / cửa sổ khác); dùng slides/live_crop.png và slides/sim_crop.png thay thế
+results/Live_Visual_Simulation_52.png
+results/Simulink_Formation_APF_52_view.png
+
+# Tài liệu thương hiệu nội bộ HUST và bài báo gốc (bản quyền bên thứ ba)
+hust_brand/references/
+docs/main.pdf
+
+# Tệp tạm của MATLAB/Simulink
+*.asv
+*.autosave
+slprj/
+*.slxc
+slides/deck_src/project/slides/switching.html

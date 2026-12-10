@@ -1,0 +1,39 @@
+<section id="diagnosis" data-transition="fade">
+<div class="hdr"><h2>Vì sao mô hình gốc mất ổn định ở kênh X?</h2><p class="sub">Gain thiết kế cho mô hình không thứ nguyên bị nhân vào tín hiệu có thứ nguyên</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="row">
+<div class="col" style="width:840px;">
+<div class="note">
+<h3>Nguyên nhân: sai đơn vị của gain</h3>
+<p class="sm">KX0 = [3.98, −1.57, −0.23, −0.79] của bài báo được tính trên mô hình chuẩn hóa: chiều dài theo l = 100√2 ≈ 141,4 m, thời gian theo T = l/V0 ≈ 4,04 s. Trong Simulink, bốn trạng thái nhân với gain lại có đơn vị m, m·s, m/s và m, còn lệnh ra ΔVc tính bằng m/s. Mỗi gain vì vậy phải mang đúng đơn vị của nó, tức là chia cho hệ số ở cột phải:</p>
+</div>
+<table class="tb">
+<tr style="background:#003366;"><th style="color:#FFFFFF;text-align:left;width:28%;">Trạng thái</th><th style="color:#FFFFFF;text-align:left;width:20%;">Đơn vị gain</th><th style="color:#FFFFFF;text-align:left;width:28%;">KX0 → KX</th><th style="color:#FFFFFF;text-align:left;">Chia cho</th></tr>
+<tr><td>x (m)</td><td>1/s</td><td>3.98 → 0.98500</td><td>T</td></tr>
+<tr><td>∫e_x dt (m·s)</td><td>1/s²</td><td>−1.57 → −0.09616</td><td>T²</td></tr>
+<tr><td>V (m/s)</td><td>không đơn vị</td><td>−0.23 → −0.23</td><td>1</td></tr>
+<tr><td>∫e_v dt (m)</td><td>1/s</td><td>−0.79 → −0.19552</td><td>T</td></tr>
+</table>
+<div class="note navy" style="margin-top:20px;">
+<p class="sm">Không quy đổi thì gain của x lớn gấp T ≈ 4,04 lần và gain tích phân sai lệch lớn gấp T² ≈ 16,3 lần mức cần thiết. Khâu tích phân quá mạnh đẩy cặp cực dao động sang phải trục ảo (0,034 ± 1,05i), nên V dao động ngày càng lớn, đạt −380…+540 m/s và phân kỳ sau khoảng 220 s.</p>
+</div>
+</div>
+<div class="col" style="width:784px;">
+<div class="note">
+<h3>Cực vòng kín của kênh X</h3>
+<table class="tb">
+<tr style="background:#003366;"><th style="color:#FFFFFF;text-align:left;width:46%;">Cấu hình</th><th style="color:#FFFFFF;text-align:left;">Cực</th></tr>
+<tr><td>KX0 dùng trực tiếp (có thứ nguyên)</td><td>0,034 ± 1,05i: không ổn định</td></tr>
+<tr><td>KX0 trên mô hình chuẩn hóa (thời gian t·V0/l)</td><td>−0,54 ± 1,84i: ổn định</td></tr>
+<tr><td>KX quy đổi, thời gian thực (cực × V0/l)</td><td>≈ −0,134 ± 0,455i: ổn định</td></tr>
+</table>
+</div>
+<div class="note navy">
+<h3>Vì sao chỉ quy đổi KX?</h3>
+<p class="sm">KY và KZ được giữ nguyên vì thử nghiệm cho thấy hai ma trận này đã cho đáp ứng đúng khi dùng trực tiếp. Nếu quy đổi cả KY, y vọt lên khoảng 448 m khi rẽ 60°; chỉ quy đổi KX thì y lệch 3,55 m, z lệch 1,25 m và ψ cuối đạt 60,00°. Đây là kết luận từ mô phỏng, chưa phải chứng minh lý thuyết.</p>
+</div>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">4 / 10</p></div>
+<aside>Ý chính: KX0 là kết quả thiết kế trên mô hình chuẩn hóa với chiều dài l và thời gian T = l/V0, nên không dùng được trực tiếp cho tín hiệu mét và mét/giây. Hệ số quy đổi thực chất là chia cho T, T², 1, T, tương đương KX = V0·KX0 .* [1/l, 1/(l·T), 1/V0, 1/(V0·T)] = [0.98500, −0.09616, −0.23, −0.19552]. Cực −0,134 ± 0,455i ở hàng cuối là suy ra từ cực chuẩn hóa nhân với V0/l = 0,2475 1/s. Việc giữ nguyên KY, KZ dựa trên thử nghiệm mô phỏng.</aside>
+</section>

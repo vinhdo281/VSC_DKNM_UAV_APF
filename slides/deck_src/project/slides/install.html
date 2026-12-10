@@ -1,0 +1,29 @@
+<section id="install" data-transition="fade">
+<div class="hdr"><h2>Cài đặt Simulink để khởi động mượt và hội tụ</h2><p class="sub">Ba chỉnh sửa trong build_51.m giúp Formation_51.slx chạy ổn định ngay từ t = 0</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="step">
+<p class="n">1</p>
+<div class="b">
+<h3>Khởi tạo đúng trạng thái bay</h3>
+<p class="tx">Hàm truyền thông thường bắt đầu từ 0, tức V = 0 m/s và h = 0 m, thấp hơn tốc độ duy trì lực nâng. Khối Transfer Fcn (with initial outputs) cho phép đặt Y0 = U0 = V0 = 35 m/s và h0 = 200 m, nên 3 UAV xuất phát đúng trạng thái hành trình. Vị trí tích phân tuyệt đối cũng đặt trùng với x, y tương đối ban đầu để đồ thị quỹ đạo không sai lệch.</p>
+</div>
+</div>
+<div class="step">
+<p class="n">2</p>
+<div class="b">
+<h3>Điều kiện đầu của Integrator2: lệnh bằng 0 tại t = 0</h3>
+<p class="tx">Bộ điều khiển tính lệnh từ sai lệch và tích phân sai lệch. Nếu Integrator2 bắt đầu từ 0 trong khi x0 = y0 = 100 m thì tổng gain × trạng thái khác 0 ngay lúc đầu (từng đo được lệnh Vc = 433 m/s). Chọn điều kiện đầu triệt tiêu đúng thành phần đó:</p>
+<p class="eq">E_i = [ −(KX1·x0 + KX3·V0)/KX2 ; −KY1·y0/KY2 ; 0 ; 0 ; 0 ] = [940,62; 0,2; 0; 0; 0]</p>
+<p class="tx">Thiếu bước này, x tụt xuống −20 m lúc khởi động.</p>
+</div>
+</div>
+<div class="step">
+<p class="n">3</p>
+<div class="b">
+<h3>Tag global và lệnh dốc nằm trong bao bay</h3>
+<p class="tx">Goto5 (ψ_L) và Goto6 (V_L) đổi sang global để các khối From bên trong Follower1 và Follower2 đều nhìn thấy tín hiệu Leader. Lệnh cơ động của 5.1.2–5.1.4 dùng dạng dốc (ramp) thay vì bậc thang: Rate Limiter theo pt (2) sẽ bão hòa nếu lệnh nhảy tức thì, làm tích phân cuộn quá mức trong vòng kín.</p>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">5 / 10</p></div>
+<aside>Ba lỗi cài đặt dễ gặp khi dựng mô hình. Một là điều kiện đầu của hàm truyền bằng 0 làm UAV xuất phát dưới tốc độ duy trì lực nâng. Hai là Integrator2 phải được đặt để lệnh bằng 0 tại t = 0, nếu không bộ điều khiển phát xung lệnh lớn ngay lúc bắt đầu. Ba là tag Goto cục bộ khiến Follower trong subsystem mất tín hiệu Leader, và lệnh bậc thang làm Rate Limiter bão hòa; dùng lệnh dốc nằm trong bao bay pt (2) tránh được điều này.</aside>
+</section>

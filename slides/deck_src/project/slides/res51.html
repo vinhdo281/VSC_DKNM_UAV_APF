@@ -1,0 +1,38 @@
+<section id="res51" data-transition="fade">
+<div class="hdr"><h2>Kết quả 5.1: diễn biến quá độ của bốn kịch bản</h2><p class="sub">Khoảng cách tương đối x, y, z của hai Follower; sai số cuối của cả bốn kịch bản ≤ 7e-5 m</p><img src="/_blob/75c77b7658d5a5549df024b8e9da401e" alt="Logo khiên Bách khoa" style="position:absolute;left:1717px;top:18px;width:75px;height:112px;object-fit:contain;"></div>
+<div class="row" style="gap:44px;margin-bottom:22px;">
+<div class="row" style="gap:20px;width:810px;align-items:flex-start;">
+<img class="fig" src="/_blob/58898ce173a68e08bdd17032a350d997" alt="Fig 17: khoảng cách tương đối y, z, x khi tăng tốc +20 m/s" style="width:340px;height:282px;">
+<div style="width:450px;">
+<h3 style="font-family:'Montserrat',Arial,sans-serif;font-size:28px;font-weight:700;line-height:1.2;margin:0 0 8px;color:#CE1628;">5.1.1 · Tăng tốc +20 m/s</h3>
+<p class="sm">Leader tăng tốc dần trong 100 s. Follower bám qua quán tính bậc 1 nên luôn chậm một nhịp: x tạm lệch tối đa 2,56 m (bài báo &lt; 2 m), rồi tích phân kéo về 100 m. y và z không đổi vì các kênh đó không bị kích thích.</p>
+</div>
+</div>
+<div class="row" style="gap:20px;width:810px;align-items:flex-start;">
+<img class="fig" src="/_blob/721cdac4f00ba4befd99d58f59975fe8" alt="Fig 19: khoảng cách tương đối y, z, x khi lên cao +50 m" style="width:340px;height:282px;">
+<div style="width:450px;">
+<h3 style="font-family:'Montserrat',Arial,sans-serif;font-size:28px;font-weight:700;line-height:1.2;margin:0 0 8px;color:#CE1628;">5.1.2 · Lên cao +50 m</h3>
+<p class="sm">Lệnh độ cao đi qua hàm truyền bậc 2 nên Follower lên chậm hơn Leader một chút: z lệch cực đại 0,121 m (bài báo 0,12 m) rồi về 0 khi cả hai tới độ cao mới. x và y gần như không đổi (lệch ~1e-14 m).</p>
+</div>
+</div>
+</div>
+<div class="row" style="gap:44px;">
+<div class="row" style="gap:20px;width:810px;align-items:flex-start;">
+<img class="fig" src="/_blob/6958caaa013d3a4bb5e496aa41813edf" alt="Fig 22: khoảng cách tương đối y, z, x khi rẽ +60 độ" style="width:340px;height:282px;">
+<div style="width:450px;">
+<h3 style="font-family:'Montserrat',Arial,sans-serif;font-size:28px;font-weight:700;line-height:1.2;margin:0 0 8px;color:#CE1628;">5.1.3 · Rẽ hướng +60°</h3>
+<p class="sm">Khi cả đội rẽ, Follower cánh ngoài đi quãng dài hơn, cánh trong đi quãng ngắn hơn, nên x của hai UAV lệch ngược chiều (tối đa 3,68 / 3,76 m; y 0,28 / 0,26 m). Khi ψ ổn định ở 60,0000°, sai lệch về 3,8e-6 m.</p>
+</div>
+</div>
+<div class="row" style="gap:20px;width:810px;align-items:flex-start;">
+<img class="fig" src="/_blob/9b66ece36c9df6cd2d65ef2ba450a250" alt="Fig 24: khoảng cách tương đối y, z, x khi cơ động kết hợp" style="width:340px;height:282px;">
+<div style="width:450px;">
+<h3 style="font-family:'Montserrat',Arial,sans-serif;font-size:28px;font-weight:700;line-height:1.2;margin:0 0 8px;color:#CE1628;">5.1.4 · Cơ động kết hợp</h3>
+<p class="sm">Hai lần rẽ 90° cùng lúc tăng tốc +10 m/s và lên +100 m kích thích cả ba kênh, nên lệch lớn nhất: x 11,50 / 13,46 m, y 1,38 / 1,24 m (bài báo x 8,3 / 7,5 m, cùng bậc). Sau cơ động, sai số về ≤ 7e-5 m, ψ cuối 180,0000°.</p>
+</div>
+</div>
+</div>
+<div class="frule"></div>
+<div class="foot"><img src="/_blob/6e594650d0e0fb6dd750a52f907256c7" alt="HUST" style="width:181px;height:36px;object-fit:contain;"><p class="ft">Điều khiển giữ đội hình nhiều UAV và tránh vật cản bằng Improved APF</p><p class="pg">6 / 10</p></div>
+<aside>Số liệu từ results_51.csv, mỗi cặp là Follower 1 / Follower 2. Điểm chung của bốn kịch bản: sai lệch xuất hiện vì các kênh lái có quán tính (bậc 1 cho tốc độ, bậc 2 cho hướng và độ cao), rồi khâu tích phân sai lệch trong bộ điều khiển H∞ kéo về giá trị đặt. 5.1.3: hai Follower lệch ngược chiều vì quãng đường cánh trong và cánh ngoài khi rẽ khác nhau. 5.1.4: lệch lớn hơn con số bài báo (x 8,3 / 7,5 m; y 11,2 / 10,6 m) nhưng cùng bậc độ lớn, hệ ổn định và về đặt. Hình là đồ thị Fig 17, 19, 22, 24; quỹ đạo 3D ở Fig 25.</aside>
+</section>
